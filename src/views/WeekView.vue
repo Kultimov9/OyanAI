@@ -214,12 +214,12 @@ onMounted(async () => {
 <style scoped>
 .week {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
   display: grid;
@@ -230,7 +230,7 @@ onMounted(async () => {
   justify-self: start;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   cursor: pointer;
   padding: 0;
@@ -239,7 +239,7 @@ onMounted(async () => {
   justify-self: center;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .content {
@@ -252,7 +252,7 @@ onMounted(async () => {
   margin: 0;
   text-align: center;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .card-wrap {
   display: flex;
@@ -263,42 +263,42 @@ onMounted(async () => {
   width: min(64vw, 270px);
   aspect-ratio: 9 / 16;
   border-radius: 20px;
-  border: 1px solid #242424;
-  background: #0a0a0a;
+  border: 1px solid var(--line);
+  background: var(--bg);
 }
 .toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px 16px;
 }
 .toggle-title {
   margin: 0;
   font-size: 15px;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .toggle-hint {
   margin: 3px 0 0;
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .switch {
   width: 46px;
   height: 28px;
   border-radius: 14px;
   border: none;
-  background: #2a2a2a;
+  background: var(--line-2);
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s;
 }
 .switch.on {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .knob {
   position: absolute;
@@ -307,14 +307,14 @@ onMounted(async () => {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #5a5a55;
+  background: var(--text-3);
   transition:
     transform 0.2s,
     background 0.2s;
 }
 .switch.on .knob {
   transform: translateX(18px);
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .actions {
   display: flex;
@@ -322,8 +322,8 @@ onMounted(async () => {
   gap: 10px;
 }
 .primary {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 14px;
   padding: 15px;
@@ -333,8 +333,8 @@ onMounted(async () => {
 }
 .secondary {
   background: transparent;
-  color: #f5f0e8;
-  border: 1px solid #2a2a2a;
+  color: var(--accent);
+  border: 1px solid var(--line-2);
   border-radius: 14px;
   padding: 14px;
   font-size: 15px;
@@ -350,7 +350,7 @@ onMounted(async () => {
   border: none;
   padding: 6px 8px 0;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -358,7 +358,7 @@ onMounted(async () => {
   margin: -4px 0 0;
   text-align: center;
   font-size: 12px;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .quiet {
   display: flex;
@@ -366,8 +366,8 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   text-align: center;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 32px 22px 22px;
 }
@@ -375,7 +375,7 @@ onMounted(async () => {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  border: 10px solid #2a2140;
+  border: 10px solid var(--violet-track);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -385,26 +385,26 @@ onMounted(async () => {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .quiet-title {
   margin: 8px 0 0;
   font-size: 20px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
 }
 .quiet-text {
   margin: 0 0 10px;
   font-size: 15px;
   line-height: 1.55;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .quiet .primary {
   align-self: stretch;
 }
 .section-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 6px 0 10px;
@@ -412,8 +412,8 @@ onMounted(async () => {
 .weeks {
   display: flex;
   flex-direction: column;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -426,25 +426,25 @@ onMounted(async () => {
   border: none;
   padding: 14px 16px;
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
   text-align: left;
 }
 .week-row + .week-row {
-  border-top: 1px solid #242424;
+  border-top: 1px solid var(--line);
 }
 .week-row.on {
-  color: #f5f0e8;
-  background: #1a1a1a;
+  color: var(--accent);
+  background: var(--surface-2);
 }
 .week-meta {
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .next {
   margin: 0;
   text-align: center;
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 </style>

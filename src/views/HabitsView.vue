@@ -593,12 +593,12 @@ function habitProgress(count) {
 .title {
   font-size: 28px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .tabs {
   display: flex;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 12px;
   padding: 4px;
   gap: 4px;
@@ -612,12 +612,12 @@ function habitProgress(count) {
   font-weight: 500;
   cursor: pointer;
   background: transparent;
-  color: #9a9a92;
+  color: var(--text-2);
   transition: all 0.2s;
 }
 .tab.active {
-  background: #1a1a1a;
-  color: #f5f0e8;
+  background: var(--surface-2);
+  color: var(--accent);
 }
 .section {
   display: flex;
@@ -626,7 +626,7 @@ function habitProgress(count) {
 }
 .section-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0;
@@ -640,10 +640,10 @@ function habitProgress(count) {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 14px 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   cursor: pointer;
 }
 .habit-card:active {
@@ -662,58 +662,58 @@ function habitProgress(count) {
 .name {
   font-size: 15px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .duration,
 .streak {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 2px 0 0;
 }
 .streak {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .delete-btn {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   cursor: pointer;
   padding: 4px;
   display: flex;
   align-items: center;
 }
 .delete-btn:active {
-  color: #9a9a92;
+  color: var(--text-2);
 }
 /* Переключатель видимости: тихий, не спорит за внимание с самой привычкой.
    Открытая привычка подсвечивается, закрытая остаётся приглушённой. */
 .vis-btn {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   cursor: pointer;
   padding: 4px;
   display: flex;
   align-items: center;
 }
 .vis-btn.on {
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .ctx-btn.on {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .context-hint {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
   border-radius: 16px;
   padding: 14px 14px 14px 16px;
 }
 .hint-icon {
-  color: #f5f0e8;
+  color: var(--accent);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -727,19 +727,19 @@ function habitProgress(count) {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   line-height: 1.35;
 }
 .hint-text {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .hint-close {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   padding: 4px;
   cursor: pointer;
   display: flex;
@@ -753,8 +753,8 @@ function habitProgress(count) {
 }
 .where-seg {
   display: flex;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 3px;
   gap: 3px;
@@ -765,7 +765,7 @@ function habitProgress(count) {
   border-radius: 9px;
   padding: 7px 12px;
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -773,15 +773,15 @@ function habitProgress(count) {
     color 0.15s;
 }
 .seg-btn.on {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   font-weight: 600;
 }
 .add-form {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -797,24 +797,24 @@ function habitProgress(count) {
   font-size: 24px;
   line-height: 1;
   text-align: center;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 10px;
   padding: 0;
   outline: none;
-  background: #1a1a1a;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--strong);
   cursor: pointer;
   flex-shrink: 0;
 }
 .emoji-btn.open {
-  border-color: #f5f0e8;
+  border-color: var(--accent);
 }
 .emoji-picker {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 4px;
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   padding: 8px;
 }
@@ -834,33 +834,33 @@ function habitProgress(count) {
   transform: scale(0.9);
 }
 .emoji-option.sel {
-  background: #2a2a2a;
+  background: var(--line-2);
 }
 .name-input {
   flex: 1;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 15px;
   outline: none;
-  background: #1a1a1a;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--strong);
 }
 .name-input::placeholder {
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .duration-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   min-width: 70px;
 }
 .slider {
   flex: 1;
-  accent-color: #f5f0e8;
+  accent-color: var(--accent);
 }
 .add-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 12px;
   padding: 14px;
@@ -877,14 +877,14 @@ function habitProgress(count) {
 }
 .pair-toggle-label {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .pair-toggle {
   width: 44px;
   height: 26px;
   border-radius: 999px;
-  background: #2a2a2a;
-  border: 1px solid #242424;
+  background: var(--line-2);
+  border: 1px solid var(--line);
   position: relative;
   transition: background 0.2s;
   flex-shrink: 0;
@@ -896,15 +896,15 @@ function habitProgress(count) {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #9a9a92;
+  background: var(--text-2);
   transition: transform 0.2s, background 0.2s;
 }
 .pair-toggle.on {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .pair-toggle.on .knob {
   transform: translateX(18px);
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .pair-source {
   display: flex;
@@ -913,19 +913,19 @@ function habitProgress(count) {
 }
 .src-btn {
   flex: 1;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 0;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .src-btn.on {
-  background: #f5f0e8;
-  color: #0a0a0a;
-  border-color: #f5f0e8;
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
   font-weight: 600;
 }
 .friend-chips {
@@ -938,23 +938,23 @@ function habitProgress(count) {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 6px 12px 6px 6px;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
 .friend-chip.sel {
-  border-color: #f5f0e8;
-  background: #242424;
+  border-color: var(--accent);
+  background: var(--line);
 }
 .fc-av {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #2a2a2a;
-  color: #f5f0e8;
+  background: var(--line-2);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 700;
   display: flex;
@@ -964,29 +964,29 @@ function habitProgress(count) {
 }
 .fc-name {
   font-size: 14px;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .friend-empty {
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
   margin: 8px 0 0;
 }
 .friend-link {
-  color: #f5f0e8;
+  color: var(--accent);
   cursor: pointer;
   text-decoration: underline;
 }
 .pair-sent {
   font-size: 13px;
-  color: #22c55e;
+  color: var(--ok);
   margin: 8px 0 0;
   text-align: center;
 }
 .notif-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -998,16 +998,16 @@ function habitProgress(count) {
 }
 .notif-label {
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
 }
 .time-select {
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 14px;
-  color: #f5f0e8;
+  color: var(--accent);
   outline: none;
-  background: #1a1a1a;
+  background: var(--surface-2);
 }
 .stats-grid {
   display: grid;
@@ -1015,31 +1015,31 @@ function habitProgress(count) {
   gap: 10px;
 }
 .stat-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   text-align: center;
 }
 .stat-num {
   font-size: 32px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
   margin: 0;
 }
 .stat-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 4px 0 0;
 }
 .bar-chart {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   height: 140px;
 }
 .bar-col {
@@ -1058,16 +1058,16 @@ function habitProgress(count) {
 }
 .bar {
   width: 100%;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 6px;
   min-height: 4px;
 }
 .bar.active {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .bar-label {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .habit-stats {
   display: flex;
@@ -1075,10 +1075,10 @@ function habitProgress(count) {
   gap: 10px;
 }
 .habit-stat-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 14px 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1095,28 +1095,28 @@ function habitProgress(count) {
   flex: 1;
   font-size: 14px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--strong);
 }
 .habit-streak-stat {
   font-size: 13px;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .progress-bar-wrap {
   width: 100%;
   height: 6px;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 10px;
   overflow: hidden;
 }
 .progress-bar {
   height: 100%;
-  background: #f5f0e8;
+  background: var(--accent);
   border-radius: 10px;
   min-width: 4px;
 }
 .habit-count {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .modal-overlay {
@@ -1130,7 +1130,7 @@ function habitProgress(count) {
   padding: 24px;
 }
 .modal {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 20px;
   padding: 24px;
   width: 100%;
@@ -1142,12 +1142,12 @@ function habitProgress(count) {
 .modal-title {
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .modal-desc {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .modal-actions {
@@ -1157,49 +1157,49 @@ function habitProgress(count) {
 }
 .modal-cancel {
   flex: 1;
-  background: #2a2a2a;
+  background: var(--fill);
   border: none;
   border-radius: 12px;
   padding: 14px;
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
 }
 .modal-confirm {
   flex: 1;
-  background: #9a9a92;
+  background: var(--text-2);
   border: none;
   border-radius: 12px;
   padding: 14px;
   font-size: 15px;
-  color: #0a0a0a;
+  color: var(--bg);
   font-weight: 500;
   cursor: pointer;
 }
 .modal-confirm.alt {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .invite-link {
-  background: #0a0a0a;
-  border: 1px solid #242424;
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
   font-size: 13px;
-  color: #f5f0e8;
+  color: var(--accent);
   word-break: break-all;
   text-align: center;
   margin: 4px 0 14px;
 }
 .copied-hint {
   text-align: center;
-  color: #22c55e;
+  color: var(--ok);
   font-size: 12px;
   margin: 10px 0 0;
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
 }

@@ -213,12 +213,12 @@ async function confirmRemove() {
 <style scoped>
 .friends-view {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
   display: grid;
@@ -229,7 +229,7 @@ async function confirmRemove() {
   justify-self: start;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   cursor: pointer;
   padding: 0;
@@ -238,7 +238,7 @@ async function confirmRemove() {
   justify-self: center;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .content {
@@ -249,7 +249,7 @@ async function confirmRemove() {
 }
 .section-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 10px;
@@ -265,12 +265,12 @@ async function confirmRemove() {
   height: 40px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 16px;
   font-weight: 600;
   overflow: hidden;
@@ -296,7 +296,7 @@ async function confirmRemove() {
 .name {
   flex: 1;
   font-size: 15px;
-  color: #ffffff;
+  color: var(--strong);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -306,25 +306,25 @@ async function confirmRemove() {
   display: block;
   font-style: normal;
   font-size: 12px;
-  color: #5a5a55;
+  color: var(--text-3);
   margin-top: 2px;
 }
 .btn-primary {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
 }
 .btn-primary:disabled {
-  background: #2a2a2a;
-  color: #5a5a55;
+  background: var(--line-2);
+  color: var(--text-3);
 }
 .btn-ghost {
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
   border-radius: 10px;
   cursor: pointer;
 }
@@ -334,8 +334,8 @@ async function confirmRemove() {
 }
 .icon-btn {
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #f5f0e8;
+  border: 1px solid var(--line-2);
+  color: var(--accent);
   border-radius: 10px;
   width: 38px;
   height: 38px;
@@ -346,26 +346,26 @@ async function confirmRemove() {
 }
 .search-input {
   width: 100%;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 15px;
-  color: #ffffff;
+  color: var(--strong);
   outline: none;
   margin-bottom: 8px;
 }
 .search-input::placeholder {
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .empty {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 14px;
   line-height: 1.5;
   margin: 4px 0 0;
 }
 .hint {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 13px;
   line-height: 1.5;
   margin: 8px 0 0;
@@ -375,7 +375,7 @@ async function confirmRemove() {
    выделена цветом, а не спрятана в общий монохром. */
 .icon-btn.danger {
   color: #ff4444;
-  border-color: #3a2020;
+  border-color: var(--danger-line);
 }
 .modal-overlay {
   position: fixed;
@@ -388,8 +388,8 @@ async function confirmRemove() {
   z-index: 100;
 }
 .modal {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 22px;
   width: 100%;
@@ -398,17 +398,17 @@ async function confirmRemove() {
 .modal-title {
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0 0 10px;
 }
 .modal-desc {
   font-size: 14px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0 0 18px;
 }
 .modal-desc b {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .modal-error {
   font-size: 13px;
@@ -431,8 +431,8 @@ async function confirmRemove() {
 }
 .modal-cancel {
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
 }
 .modal-confirm {
   background: #ff4444;

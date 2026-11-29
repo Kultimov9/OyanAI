@@ -104,12 +104,12 @@ onUnmounted(() => {
   gap: 10px;
   padding: 14px 22px;
   border-radius: 999px;
-  background: #222;
-  border: 1px solid #333;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-line);
+  box-shadow: 0 12px 34px var(--shadow-strong);
   font-size: 15px;
   font-weight: 500;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .dot {
   flex: none;

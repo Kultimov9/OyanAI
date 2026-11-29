@@ -81,20 +81,20 @@ async function allow() {
 .consent-title {
   font-size: 20px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   text-align: center;
   margin: 0;
 }
 .consent-lead {
   font-size: 14px;
   line-height: 1.6;
-  color: #9a9a92;
+  color: var(--text-2);
   text-align: center;
   margin: 0 0 8px;
 }
 .consent-block {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px;
 }
@@ -102,7 +102,7 @@ async function allow() {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #5a5a55;
+  color: var(--text-3);
   margin: 0 0 8px;
 }
 .consent-list {
@@ -115,17 +115,17 @@ async function allow() {
 .consent-list li {
   font-size: 14px;
   line-height: 1.5;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .consent-note {
   font-size: 13px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 4px 0 0;
 }
 .consent-link {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -136,19 +136,19 @@ async function allow() {
 }
 .consent-allow {
   margin-top: 8px;
-  background: #f5f0e8;
+  background: var(--accent);
   border: none;
   border-radius: 14px;
   padding: 15px;
   font-size: 15px;
   font-weight: 600;
-  color: #0a0a0a;
+  color: var(--bg);
   cursor: pointer;
 }
 .consent-deny {
   background: none;
   border: none;
-  color: #9a9a92;
+  color: var(--text-2);
   font-size: 14px;
   padding: 10px;
   cursor: pointer;

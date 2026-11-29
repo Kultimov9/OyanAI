@@ -90,11 +90,11 @@
     <div
       v-if="!noHabits"
       class="challenge-card"
-      style="background: #1a1a1a; border: 1px solid #2a2a2a"
+      style="background: var(--surface-2); border: 1px solid var(--line-2)"
     >
       <p class="challenge-label">{{ t('home.compareLabel') }}</p>
-      <p class="challenge-text" style="color: #ffffff">{{ yesterdayMessage }}</p>
-      <div class="challenge-bar-wrap" style="background: #2a2a2a">
+      <p class="challenge-text" style="color: var(--strong)">{{ yesterdayMessage }}</p>
+      <div class="challenge-bar-wrap" style="background: var(--line-2)">
         <div
           class="challenge-bar"
           :style="{
@@ -106,8 +106,8 @@
         />
       </div>
       <div style="display: flex; justify-content: space-between">
-        <p class="challenge-sub" style="color: #9a9a92">{{ t('home.yesterday') }}: {{ yesterdayStats.done }}</p>
-        <p class="challenge-sub" style="color: #f5f0e8">{{ t('home.today') }}: {{ todayCompleted.length }}</p>
+        <p class="challenge-sub" style="color: var(--text-2)">{{ t('home.yesterday') }}: {{ yesterdayStats.done }}</p>
+        <p class="challenge-sub" style="color: var(--accent)">{{ t('home.today') }}: {{ todayCompleted.length }}</p>
       </div>
     </div>
 
@@ -358,8 +358,8 @@ const challengeProgress = computed(() => {
 
 /* === AI-приветствие === */
 .ai-greet {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 18px;
   display: flex;
@@ -380,12 +380,12 @@ const challengeProgress = computed(() => {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .ai-greet-text {
   font-size: 15px;
   line-height: 1.55;
-  color: #e2e2dc;
+  color: var(--text-mild);
   margin: 0;
 }
 .ai-greet-actions {
@@ -394,8 +394,8 @@ const challengeProgress = computed(() => {
   gap: 8px;
 }
 .ai-greet-primary {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 12px;
   padding: 14px;
@@ -408,8 +408,8 @@ const challengeProgress = computed(() => {
 }
 .ai-greet-secondary {
   background: transparent;
-  color: #9a9a92;
-  border: 1px solid #2a2a2a;
+  color: var(--text-2);
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   padding: 12px;
   font-size: 14px;
@@ -432,7 +432,7 @@ const challengeProgress = computed(() => {
 }
 .greeting {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .profile-chip {
@@ -447,7 +447,7 @@ const challengeProgress = computed(() => {
 }
 .profile-chip .nick {
   font-size: 14px;
-  color: #f5f0e8;
+  color: var(--accent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -457,12 +457,12 @@ const challengeProgress = computed(() => {
   height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #1a1a1a;
-  border: 1px solid #242424;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   font-weight: 600;
   overflow: hidden;
@@ -496,19 +496,19 @@ const challengeProgress = computed(() => {
   align-items: center;
   justify-content: center;
   /* Обводка цветом фона экрана — иначе точка сливается с краем аватара. */
-  border: 2px solid #0a0a0a;
+  border: 2px solid var(--bg);
   box-sizing: content-box;
 }
 .title {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.3;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .start-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 16px;
   padding: 18px;
@@ -527,15 +527,15 @@ const challengeProgress = computed(() => {
   gap: 8px;
 }
 .tag {
-  background: #1a1a1a;
-  color: #f5f0e8;
+  background: var(--surface-2);
+  color: var(--accent);
   font-size: 13px;
   padding: 6px 12px;
   border-radius: 20px;
 }
 .section-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0 0 8px;
 }
 .completed-list {
@@ -548,31 +548,31 @@ const challengeProgress = computed(() => {
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .check {
-  color: #f5f0e8;
+  color: var(--accent);
   font-weight: 600;
 }
 .streak {
   margin-left: auto;
   font-size: 12px;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .secondary-btn {
-  background: #2a2a2a;
+  background: var(--fill);
   border: none;
   border-radius: 12px;
   padding: 14px;
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
   margin-top: 8px;
 }
 .announce {
   position: relative;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
 }
 .announce-body {
@@ -588,8 +588,8 @@ const challengeProgress = computed(() => {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #0a0a0a;
-  background: #f5f0e8;
+  color: var(--bg);
+  background: var(--accent);
   border-radius: 999px;
   padding: 3px 8px;
 }
@@ -597,19 +597,19 @@ const challengeProgress = computed(() => {
   margin: 4px 0 0;
   font-size: 16px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .announce-text {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .announce-cta {
   align-self: flex-start;
   margin-top: 8px;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border-radius: 10px;
   padding: 9px 16px;
   font-size: 14px;
@@ -623,13 +623,13 @@ const challengeProgress = computed(() => {
   height: 32px;
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 .challenge-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -639,37 +639,37 @@ const challengeProgress = computed(() => {
 .challenge-label {
   font-size: 12px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .challenge-text {
   font-size: 15px;
-  color: #f5f0e8;
+  color: var(--accent);
   margin: 0;
   line-height: 1.4;
 }
 .challenge-num {
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .challenge-bar-wrap {
   width: 100%;
   height: 6px;
-  background: #5a5a55;
+  background: var(--text-3);
   border-radius: 10px;
   overflow: hidden;
 }
 .challenge-bar {
   height: 100%;
-  background: #f5f0e8;
+  background: var(--accent);
   border-radius: 10px;
   transition: width 0.3s ease;
 }
 .challenge-sub {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 </style>

@@ -59,6 +59,16 @@
           </span>
         </button>
 
+        <!-- Тема: тёмная, светлая или как в системе -->
+        <button class="nav-row" @click="showThemePicker = true">
+          <span class="nav-icon"><SunMoon :size="18" /></span>
+          <span class="nav-label">{{ t('profile.theme') }}</span>
+          <span class="nav-right">
+            <span class="nav-value">{{ t(`profile.themes.${themeChoice}`) }}</span>
+            <span class="chevron">›</span>
+          </span>
+        </button>
+
         <button class="nav-row" @click="router.push('/blocked')">
           <span class="nav-icon"><Ban :size="18" /></span>
           <span class="nav-label">{{ t('profile.blocked') }}</span>
@@ -165,6 +175,32 @@
         </button>
       </div>
     </div>
+
+    <!-- Выбор темы. Тема меняется сразу по нажатию — видно за окном. -->
+    <div v-if="showThemePicker" class="modal-overlay" @click="showThemePicker = false">
+      <div class="modal" @click.stop>
+        <p class="modal-title">{{ t('profile.theme') }}</p>
+        <button
+          v-for="opt in THEME_OPTIONS"
+          :key="opt.id"
+          class="lang-option"
+          :class="{ on: themeChoice === opt.id }"
+          @click="chooseTheme(opt.id)"
+        >
+          <span class="theme-name">
+            <component :is="opt.icon" :size="18" />
+            <span>
+              {{ t(`profile.themes.${opt.id}`) }}
+              <small v-if="opt.id === 'system'" class="theme-hint">{{ t('profile.themeSystemHint') }}</small>
+            </span>
+          </span>
+          <Check v-if="themeChoice === opt.id" :size="18" />
+        </button>
+        <button class="modal-cancel" @click="showThemePicker = false">
+          {{ t('common.cancel') }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -172,7 +208,19 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
-import { Users, Globe, Check, Ban, Sparkles, Hand, CalendarDays } from 'lucide-vue-next'
+import {
+  Users,
+  Globe,
+  Check,
+  Ban,
+  Sparkles,
+  Hand,
+  CalendarDays,
+  SunMoon,
+  Moon,
+  Sun,
+  Smartphone,
+} from 'lucide-vue-next'
 import { useHabitsStore } from '../stores/habits'
 import { useFriendsStore } from '../stores/friends'
 import AiConsent from '../components/AiConsent.vue'
@@ -181,12 +229,26 @@ import { logEvent } from '../composables/useAnalytics'
 import { avatarViewer } from '../composables/uiState'
 import { t, locale, setLocale, localeLabel, LOCALES } from '../i18n'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
+import { themeChoice, setTheme } from '../composables/useTheme'
 
 const router = useRouter()
 const store = useHabitsStore()
 const friends = useFriendsStore()
 
 const showLangPicker = ref(false)
+const showThemePicker = ref(false)
+
+const THEME_OPTIONS = [
+  { id: 'dark', icon: Moon },
+  { id: 'light', icon: Sun },
+  { id: 'system', icon: Smartphone },
+]
+
+function chooseTheme(id) {
+  if (id !== themeChoice.value) logEvent('theme_changed', { theme: id })
+  setTheme(id)
+  showThemePicker.value = false
+}
 const antiScroll = antiScrollSupported()
 
 // null — окно закрыто, 'grant' — экран согласия, 'revoke' — подтверждение отзыва.
@@ -311,12 +373,12 @@ async function logout() {
 <style scoped>
 .profile-view {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
   display: grid;
@@ -327,7 +389,7 @@ async function logout() {
   justify-self: start;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   cursor: pointer;
   padding: 0;
@@ -336,7 +398,7 @@ async function logout() {
   justify-self: center;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .content {
@@ -350,8 +412,8 @@ async function logout() {
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -369,7 +431,7 @@ async function logout() {
 .avatar-letter {
   font-size: 40px;
   font-weight: 700;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .avatar-change {
   margin-top: -6px;
@@ -377,7 +439,7 @@ async function logout() {
   border: none;
   padding: 4px 10px;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
 }
 .section {
@@ -386,7 +448,7 @@ async function logout() {
 }
 .section-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 10px;
@@ -397,20 +459,20 @@ async function logout() {
 }
 .nick-input {
   flex: 1;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 15px;
-  color: #ffffff;
+  color: var(--strong);
   outline: none;
 }
 .nick-input::placeholder {
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .save-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 12px;
   padding: 12px 18px;
@@ -422,24 +484,24 @@ async function logout() {
   opacity: 0.5;
 }
 .field-error {
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 13px;
   margin: 8px 0 0;
   align-self: flex-start;
 }
 .field-ok {
-  color: #22c55e;
+  color: var(--ok);
   font-size: 13px;
   margin: 8px 0 0;
 }
 .field-hint {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 13px;
   margin: 8px 0 0;
 }
 .nav-value {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .modal-overlay {
   position: fixed;
@@ -452,8 +514,8 @@ async function logout() {
   z-index: 100;
 }
 .modal {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 20px;
   width: 100%;
@@ -465,29 +527,45 @@ async function logout() {
 .modal-title {
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0 0 6px;
 }
 .lang-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #1a1a1a;
-  border: 1px solid #242424;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px 16px;
   font-size: 15px;
-  color: #f5f0e8;
+  color: var(--accent);
   cursor: pointer;
 }
 .lang-option.on {
-  border-color: #f5f0e8;
+  border-color: var(--accent);
+}
+.theme-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.theme-name svg {
+  flex: none;
+  color: var(--text-2);
+}
+.theme-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
 }
 .modal-cancel {
   margin-top: 6px;
   background: transparent;
   border: none;
-  color: #9a9a92;
+  color: var(--text-2);
   font-size: 14px;
   padding: 10px 0;
   cursor: pointer;
@@ -507,11 +585,11 @@ async function logout() {
   gap: 12px;
   background: none;
   border: none;
-  border-top: 1px solid #1c1c1c;
-  border-bottom: 1px solid #1c1c1c;
+  border-top: 1px solid var(--line-faint);
+  border-bottom: 1px solid var(--line-faint);
   border-radius: 0;
   padding: 16px 4px;
-  color: #ffffff;
+  color: var(--strong);
   font-size: 15px;
   cursor: pointer;
   text-align: left;
@@ -520,7 +598,7 @@ async function logout() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .nav-label {
   flex: 1;
@@ -545,11 +623,11 @@ async function logout() {
   justify-content: center;
 }
 .chevron {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 20px;
 }
 .email {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 14px;
   margin: 16px 0 0;
 }
@@ -557,7 +635,7 @@ async function logout() {
   margin-top: 24px;
   background: none;
   border: none;
-  color: #9a9a92;
+  color: var(--text-2);
   font-size: 15px;
   cursor: pointer;
   padding: 12px;
@@ -592,7 +670,7 @@ async function logout() {
 .modal-desc {
   font-size: 14px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .modal-desc.warn {

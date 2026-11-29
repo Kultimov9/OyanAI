@@ -28,7 +28,8 @@ import { useFriendsStore } from './stores/friends'
 import { supabase } from './lib/supabase'
 import { logLoginEvent, setupResumeTracking } from './lib/loginEvents'
 import { logEvent } from './composables/useAnalytics'
-import { nudgeToast, appToast } from './composables/uiState'
+import { nudgeToast, appToast, avatarViewer } from './composables/uiState'
+import { darkScreen } from './composables/useTheme'
 import { locale } from './i18n'
 import { syncTimezone } from './composables/useWeekly'
 import {
@@ -62,6 +63,14 @@ const hideNav = computed(
   () =>
     ['/onboarding', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week'].includes(route.path) ||
     route.path.startsWith('/friend/'),
+)
+
+// Вход, онбординг и просмотр фото всегда тёмные (data-theme="dark" на их
+// корне), поэтому над ними значки статус-бара светлые при любой теме.
+watch(
+  () => ['/auth', '/onboarding'].includes(route.path) || Boolean(avatarViewer.value),
+  (dark) => (darkScreen.value = dark),
+  { immediate: true },
 )
 
 // Deep-link приёма парной привычки: oyan://join/CODE (или https .../join/CODE).
@@ -282,7 +291,7 @@ onMounted(async () => {
   margin: 0 auto;
   min-height: 100vh;
   position: relative;
-  background: #0a0a0a;
+  background: var(--bg);
   padding-bottom: env(safe-area-inset-bottom);
 }
 </style>

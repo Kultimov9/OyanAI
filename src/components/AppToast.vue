@@ -54,22 +54,22 @@ function open() {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 12px 14px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 16px 40px var(--shadow);
 }
 .at-text {
   flex: 1;
   font-size: 13px;
-  color: #ffffff;
+  color: var(--strong);
   line-height: 1.4;
 }
 .at-go {
   flex-shrink: 0;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 10px;
   padding: 8px 14px;
@@ -81,7 +81,7 @@ function open() {
   flex-shrink: 0;
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 14px;
   cursor: pointer;
   padding: 4px;

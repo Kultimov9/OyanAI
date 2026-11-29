@@ -5,6 +5,7 @@
     <div
       v-if="avatarViewer"
       class="viewer"
+      data-theme="dark"
       role="dialog"
       aria-modal="true"
       @click="avatarViewer = null"
@@ -46,7 +47,7 @@ import { t } from '../i18n'
   height: 40px;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 30px;
   line-height: 1;
   cursor: pointer;

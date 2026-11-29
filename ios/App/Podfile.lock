@@ -21,6 +21,8 @@ PODS:
     - Capacitor
   - CapacitorSplashScreen (6.0.4):
     - Capacitor
+  - CapacitorStatusBar (7.0.6):
+    - Capacitor
   - CordovaPluginsStatic (7.3.0):
     - CapacitorCordova
     - OneSignalCordovaDependencies
@@ -91,6 +93,7 @@ DEPENDENCIES:
   - "CapacitorPreferences (from `../../node_modules/@capacitor/preferences`)"
   - "CapacitorShare (from `../../node_modules/@capacitor/share`)"
   - "CapacitorSplashScreen (from `../../node_modules/@capacitor/splash-screen`)"
+  - "CapacitorStatusBar (from `../../node_modules/@capacitor/status-bar`)"
   - CordovaPluginsStatic (from `../capacitor-cordova-ios-plugins`)
   - OneSignalCordovaDependencies (from `https://github.com/OneSignal/OneSignal-Cordova-SDK.git`, tag `5.5.2`)
 
@@ -122,6 +125,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/share"
   CapacitorSplashScreen:
     :path: "../../node_modules/@capacitor/splash-screen"
+  CapacitorStatusBar:
+    :path: "../../node_modules/@capacitor/status-bar"
   CordovaPluginsStatic:
     :path: "../capacitor-cordova-ios-plugins"
   OneSignalCordovaDependencies:
@@ -145,11 +150,12 @@ SPEC CHECKSUMS:
   CapacitorPreferences: 5848e0691b36b4bb4acc98e481ab56d451578d30
   CapacitorShare: 77ff779e3b7c6ae9fb5461e52cf7ef805d429491
   CapacitorSplashScreen: ef140a8b1ea7244e0c245ce2dd4ce5251e7ab86a
+  CapacitorStatusBar: 416e9e53fd6397e668d4a181cd2131617d949bd6
   CordovaPluginsStatic: 7f5ada7863ab3c17b8edfe5600bd347f4bc1c7fc
   OneSignalCordovaDependencies: 5f039a8e7a114ad9a27884c9c56c260c05468cbf
   OneSignalXCFramework: 48e5b7c5b51d4e67bab3405229f963efde1a3894
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
 
-PODFILE CHECKSUM: 7018421afe110231ce33e5e53a0eef21a4243ad0
+PODFILE CHECKSUM: 12bc50a2ee23066fcd14ee19dd96764d2b97e363
 
 COCOAPODS: 1.16.2

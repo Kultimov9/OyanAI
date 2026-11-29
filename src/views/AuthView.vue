@@ -1,5 +1,6 @@
 <template>
-  <div class="auth-view">
+  <!-- Экран входа — фирменный, тёмный при любой теме (см. style.css). -->
+  <div class="auth-view" data-theme="dark">
     <img :src="logoUrl" class="logo" alt="Oyan" />
     <div class="auth-content">
       <p class="subtitle">
@@ -187,7 +188,7 @@ async function handleAuth() {
   align-items: center;
   justify-content: flex-start;
   padding: 9vh 24px 24px;
-  background: linear-gradient(160deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+  background: linear-gradient(160deg, var(--bg) 0%, var(--surface-2) 50%, var(--line-2) 100%);
 }
 .auth-content {
   width: 100%;
@@ -215,7 +216,7 @@ async function handleAuth() {
   border-radius: 14px;
   padding: 14px 16px;
   font-size: 15px;
-  color: #fff;
+  color: var(--strong);
   outline: none;
 }
 .input::placeholder {
@@ -235,13 +236,13 @@ async function handleAuth() {
   margin-top: -4px;
 }
 .error {
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 13px;
   text-align: center;
   margin: 0;
 }
 .notice {
-  color: #f5f0e8;
+  color: var(--accent);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 12px;
@@ -252,8 +253,8 @@ async function handleAuth() {
   margin: 0;
 }
 .btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 14px;
   padding: 16px;

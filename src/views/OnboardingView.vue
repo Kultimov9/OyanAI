@@ -1,5 +1,6 @@
 <template>
-  <div class="onboarding" :class="step === 2 ? 'light' : 'dark'">
+  <!-- Онбординг — фирменный, тёмный при любой теме (см. style.css). -->
+  <div class="onboarding" data-theme="dark" :class="step === 2 ? 'light' : 'dark'">
     <div class="slide" v-if="step === 0">
       <div class="icon-wrap">🚀</div>
       <h1 class="title">{{ t('onboarding.title1') }}</h1>
@@ -149,11 +150,11 @@ async function skipOnboarding() {
 }
 
 .onboarding.dark {
-  background: linear-gradient(160deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+  background: linear-gradient(160deg, var(--bg) 0%, var(--surface-2) 50%, var(--line-2) 100%);
 }
 
 .onboarding.light {
-  background: #0a0a0a;
+  background: var(--bg);
 }
 
 .slide {
@@ -187,7 +188,7 @@ async function skipOnboarding() {
 .title {
   font-size: 32px;
   font-weight: 700;
-  color: #fff;
+  color: var(--strong);
   margin: 0;
   line-height: 1.2;
 }
@@ -204,7 +205,7 @@ async function skipOnboarding() {
   width: 100%;
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
-  color: #fff;
+  color: var(--strong);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 18px;
   padding: 18px;
@@ -235,12 +236,12 @@ async function skipOnboarding() {
 }
 
 .light-title {
-  color: #ffffff !important;
+  color: var(--strong) !important;
   font-size: 28px;
 }
 
 .light-desc {
-  color: #9a9a92 !important;
+  color: var(--text-2) !important;
   font-size: 15px;
 }
 
@@ -257,7 +258,7 @@ async function skipOnboarding() {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border: 2px solid transparent;
   border-radius: 16px;
   padding: 14px 10px;
@@ -267,8 +268,8 @@ async function skipOnboarding() {
 }
 
 .habit-option.selected {
-  border-color: #f5f0e8;
-  background: #2a2a2a;
+  border-color: var(--accent);
+  background: var(--line-2);
 }
 
 .habit-option:active {
@@ -280,37 +281,37 @@ async function skipOnboarding() {
 .habit-name {
   font-size: 13px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--strong);
 }
 .habit-duration {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 
 .hint {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
   padding: 0 24px;
 }
 
 .light-btn {
-  background: #f5f0e8 !important;
+  background: var(--accent) !important;
   border: none !important;
-  color: #0a0a0a !important;
+  color: var(--bg) !important;
   margin: 0 24px;
   width: calc(100% - 48px);
 }
 
 .light-btn:disabled {
-  background: #2a2a2a !important;
+  background: var(--line-2) !important;
   cursor: default;
 }
 
 .skip-link {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 14px;
   cursor: pointer;
   padding: 12px;
@@ -333,14 +334,14 @@ async function skipOnboarding() {
 }
 
 .dot.active {
-  background: #fff;
+  background: var(--strong);
   width: 24px;
   border-radius: 4px;
 }
 .dot.dot-light {
-  background: #2a2a2a;
+  background: var(--line-2);
 }
 .dot.dot-light.active {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 </style>

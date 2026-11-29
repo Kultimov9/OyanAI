@@ -251,12 +251,12 @@ watch(friendId, (id) => {
 <style scoped>
 .friend-profile {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
   display: grid;
@@ -270,7 +270,7 @@ watch(friendId, (id) => {
   justify-self: start;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   cursor: pointer;
   padding: 0;
@@ -278,14 +278,14 @@ watch(friendId, (id) => {
 .state {
   padding: 60px 24px;
   text-align: center;
-  color: #9a9a92;
+  color: var(--text-2);
   font-size: 15px;
 }
 .ghost-btn {
   margin-top: 14px;
   background: transparent;
-  border: 1px solid #242424;
-  color: #f5f0e8;
+  border: 1px solid var(--line);
+  color: var(--accent);
   border-radius: 12px;
   padding: 10px 18px;
   font-size: 14px;
@@ -310,12 +310,12 @@ watch(friendId, (id) => {
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 34px;
   font-weight: 700;
   overflow: hidden;
@@ -333,12 +333,12 @@ watch(friendId, (id) => {
 .nick {
   font-size: 20px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 8px 0 0;
 }
 .joined {
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
   margin: 0;
 }
 
@@ -349,8 +349,8 @@ watch(friendId, (id) => {
   gap: 10px;
 }
 .stat {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 16px 10px;
   text-align: center;
@@ -359,19 +359,19 @@ watch(friendId, (id) => {
   display: block;
   font-size: 24px;
   font-weight: 700;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .stat-label {
   display: block;
   font-size: 11px;
   line-height: 1.3;
-  color: #5a5a55;
+  color: var(--text-3);
   margin-top: 6px;
 }
 
 .section-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 12px;
@@ -386,7 +386,7 @@ watch(friendId, (id) => {
 .heat-cell {
   aspect-ratio: 1;
   border-radius: 4px;
-  background: #1a1a1a;
+  background: var(--surface-2);
 }
 .heat-cell.h1 {
   background: rgba(16, 185, 129, 0.35);
@@ -405,8 +405,8 @@ watch(friendId, (id) => {
   gap: 10px;
 }
 .card {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 14px 16px;
 }
@@ -421,7 +421,7 @@ watch(friendId, (id) => {
 .card-name {
   flex: 1;
   font-size: 15px;
-  color: #f5f0e8;
+  color: var(--accent);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -429,13 +429,13 @@ watch(friendId, (id) => {
 }
 .streak {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #2a2a2a;
+  background: var(--line-2);
   flex-shrink: 0;
 }
 .dot.done {
@@ -450,7 +450,7 @@ watch(friendId, (id) => {
   flex: 1;
   height: 6px;
   border-radius: 3px;
-  background: #2a2a2a;
+  background: var(--line-2);
 }
 .mini-dot.done {
   background: #10b981;
@@ -466,7 +466,7 @@ watch(friendId, (id) => {
 }
 .who {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .who.right {
   justify-self: end;
@@ -479,10 +479,10 @@ watch(friendId, (id) => {
   align-items: center;
   gap: 10px;
   padding: 28px 16px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
-  color: #5a5a55;
+  color: var(--text-3);
   text-align: center;
 }
 .empty p {
@@ -492,8 +492,8 @@ watch(friendId, (id) => {
 }
 
 .invite-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 14px;
   padding: 15px 0;

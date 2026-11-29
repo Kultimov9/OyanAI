@@ -64,12 +64,12 @@ async function unblock(b) {
 <style scoped>
 .blocked-view {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
   display: grid;
@@ -80,7 +80,7 @@ async function unblock(b) {
   justify-self: start;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   cursor: pointer;
   padding: 0;
@@ -89,14 +89,14 @@ async function unblock(b) {
   justify-self: center;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .content {
   padding: 8px 24px 100px;
 }
 .hint {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 13px;
   line-height: 1.5;
   margin: 0 0 18px;
@@ -112,12 +112,12 @@ async function unblock(b) {
   height: 40px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 16px;
   font-weight: 600;
   overflow: hidden;
@@ -130,7 +130,7 @@ async function unblock(b) {
 .name {
   flex: 1;
   font-size: 15px;
-  color: #ffffff;
+  color: var(--strong);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -138,8 +138,8 @@ async function unblock(b) {
 }
 .btn-ghost {
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
   border-radius: 10px;
   cursor: pointer;
 }
@@ -151,7 +151,7 @@ async function unblock(b) {
   font-size: 13px;
 }
 .empty {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 14px;
   line-height: 1.5;
   margin: 4px 0 0;

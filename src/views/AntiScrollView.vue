@@ -211,12 +211,12 @@ onMounted(() => {
 <style scoped>
 .antiscroll {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
   display: grid;
@@ -227,7 +227,7 @@ onMounted(() => {
   justify-self: start;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   cursor: pointer;
   padding: 0;
@@ -236,7 +236,7 @@ onMounted(() => {
   justify-self: center;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .content {
@@ -249,17 +249,17 @@ onMounted(() => {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .privacy {
   margin: -6px 0 0;
   font-size: 13px;
   line-height: 1.55;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .section-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 6px 0 10px;
@@ -267,8 +267,8 @@ onMounted(() => {
 .apps {
   display: flex;
   flex-direction: column;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -280,33 +280,33 @@ onMounted(() => {
   border: none;
   padding: 15px 16px;
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
   text-align: left;
 }
 .app-row + .app-row {
-  border-top: 1px solid #242424;
+  border-top: 1px solid var(--line);
 }
 .app-row.on {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .check {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #0a0a0a;
+  color: var(--bg);
 }
 .app-row.on .check {
-  background: #f5f0e8;
-  border-color: #f5f0e8;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .card {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -317,7 +317,7 @@ onMounted(() => {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
 }
 .steps {
   margin: 0;
@@ -327,14 +327,14 @@ onMounted(() => {
   gap: 8px;
   font-size: 14px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .notify-hint {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px;
 }
@@ -342,12 +342,12 @@ onMounted(() => {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .notify-btn {
   align-self: flex-start;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 9px;
   padding: 9px 14px;
@@ -359,15 +359,15 @@ onMounted(() => {
   margin: -6px 0 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .fallback {
-  border-top: 1px solid #242424;
+  border-top: 1px solid var(--line);
   padding-top: 12px;
 }
 .fallback summary {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
   list-style: none;
 }
@@ -389,14 +389,14 @@ onMounted(() => {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .link-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #0a0a0a;
-  border: 1px solid #242424;
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px 8px 8px 12px;
 }
@@ -405,15 +405,15 @@ onMounted(() => {
   min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
-  color: #f5f0e8;
+  color: var(--accent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .copy-btn {
   flex-shrink: 0;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 9px;
   padding: 8px 12px;
@@ -428,8 +428,8 @@ onMounted(() => {
   margin-top: 4px;
 }
 .primary {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 14px;
   padding: 15px;
@@ -439,8 +439,8 @@ onMounted(() => {
 }
 .quiet {
   background: transparent;
-  color: #f5f0e8;
-  border: 1px solid #2a2a2a;
+  color: var(--accent);
+  border: 1px solid var(--line-2);
   border-radius: 14px;
   padding: 14px;
   font-size: 15px;
@@ -450,7 +450,7 @@ onMounted(() => {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .hint.center {
   text-align: center;

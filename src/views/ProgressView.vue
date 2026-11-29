@@ -124,7 +124,7 @@ function habitProgress(count) {
 .title {
   font-size: 28px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .stats-grid {
@@ -133,21 +133,21 @@ function habitProgress(count) {
   gap: 10px;
 }
 .stat-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   text-align: center;
 }
 .stat-num {
   font-size: 32px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
   margin: 0;
 }
 .stat-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 4px 0 0;
 }
 .section {
@@ -157,7 +157,7 @@ function habitProgress(count) {
 }
 .section-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0;
@@ -166,10 +166,10 @@ function habitProgress(count) {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   height: 140px;
 }
 .bar-col {
@@ -188,17 +188,17 @@ function habitProgress(count) {
 }
 .bar {
   width: 100%;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 6px;
   min-height: 4px;
   transition: height 0.3s ease;
 }
 .bar.active {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .bar-label {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .habit-stats {
   display: flex;
@@ -206,10 +206,10 @@ function habitProgress(count) {
   gap: 10px;
 }
 .habit-stat-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 14px 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -226,29 +226,29 @@ function habitProgress(count) {
   flex: 1;
   font-size: 14px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--strong);
 }
 .habit-streak {
   font-size: 13px;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .progress-bar-wrap {
   width: 100%;
   height: 6px;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 10px;
   overflow: hidden;
 }
 .progress-bar {
   height: 100%;
-  background: #f5f0e8;
+  background: var(--accent);
   border-radius: 10px;
   transition: width 0.3s ease;
   min-width: 4px;
 }
 .habit-count {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 </style>

@@ -55,13 +55,15 @@
               @click="store.toggleTask(task.id)"
             >
               <div class="checkbox" />
-              <span class="task-text">{{ task.text }}</span>
-              <span v-if="task.date < todayKey()" class="chip">
-                {{ t('tasks.since', { date: shortDay(task.date) }) }}
-              </span>
-              <span v-else-if="task.remindTime" class="chip">
-                <Bell :size="11" />{{ task.remindTime }}
-              </span>
+              <div class="task-body">
+                <span class="task-text">{{ task.text }}</span>
+                <span v-if="task.date < todayKey()" class="chip">
+                  {{ t('tasks.since', { date: shortDay(task.date) }) }}
+                </span>
+                <span v-else-if="task.remindTime" class="chip">
+                  <Bell :size="11" />{{ task.remindTime }}
+                </span>
+              </div>
               <button class="delete-btn" @click.stop="store.removeTask(task.id)">
                 <Trash2 :size="15" />
               </button>
@@ -79,9 +81,11 @@
               @click="store.toggleTask(task.id)"
             >
               <div class="checkbox checked">
-                <Check :size="12" color="#0a0a0a" />
+                <Check :size="12" style="color: var(--bg)" />
               </div>
-              <span class="task-text">{{ task.text }}</span>
+              <div class="task-body">
+                <span class="task-text">{{ task.text }}</span>
+              </div>
               <button class="delete-btn" @click.stop="store.removeTask(task.id)">
                 <Trash2 :size="15" />
               </button>
@@ -113,10 +117,12 @@
               @click="store.toggleTask(task.id)"
             >
               <div class="checkbox" />
-              <span class="task-text">{{ task.text }}</span>
-              <span class="chip">
-                <Bell v-if="task.remindTime" :size="11" />{{ plannedLabel(task) }}
-              </span>
+              <div class="task-body">
+                <span class="task-text">{{ task.text }}</span>
+                <span class="chip">
+                  <Bell v-if="task.remindTime" :size="11" />{{ plannedLabel(task) }}
+                </span>
+              </div>
               <button class="delete-btn" @click.stop="store.removeTask(task.id)">
                 <Trash2 :size="15" />
               </button>
@@ -189,7 +195,7 @@
                 @click="store.toggleStep(goal.id, step.id)"
               >
                 <div class="checkbox" :class="{ checked: step.done }">
-                  <Check v-if="step.done" :size="12" color="#0a0a0a" />
+                  <Check v-if="step.done" :size="12" style="color: var(--bg)" />
                 </div>
                 <span class="step-text" :class="{ done: step.done }">{{ step.text }}</span>
                 <button class="delete-btn" @click.stop="store.removeStep(goal.id, step.id)">
@@ -444,7 +450,7 @@ function formatDate(dateStr) {
 }
 .tabs {
   display: flex;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 12px;
   padding: 4px;
   gap: 4px;
@@ -458,12 +464,12 @@ function formatDate(dateStr) {
   font-weight: 500;
   cursor: pointer;
   background: transparent;
-  color: #9a9a92;
+  color: var(--text-2);
   transition: all 0.2s;
 }
 .tab.active {
-  background: #1a1a1a;
-  color: #f5f0e8;
+  background: var(--surface-2);
+  color: var(--accent);
 }
 .header {
   display: flex;
@@ -473,24 +479,24 @@ function formatDate(dateStr) {
 .title {
   font-size: 28px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .subtitle {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .progress-bar-wrap {
   width: 100%;
   height: 6px;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 10px;
   overflow: hidden;
 }
 .progress-bar {
   height: 100%;
-  background: #f5f0e8;
+  background: var(--accent);
   border-radius: 10px;
   transition: width 0.3s ease;
 }
@@ -501,29 +507,29 @@ function formatDate(dateStr) {
 }
 .task-input {
   flex: 1;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   padding: 12px 16px;
   font-size: 15px;
   outline: none;
-  background: #1a1a1a;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--strong);
   width: 100%;
 }
 .task-input:focus {
-  border-color: #f5f0e8;
+  border-color: var(--accent);
 }
 .add-btn {
   width: 44px;
   height: 44px;
-  background: #f5f0e8;
+  background: var(--accent);
   border: none;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #0a0a0a;
+  color: var(--bg);
   flex-shrink: 0;
 }
 .add-btn:active {
@@ -536,7 +542,7 @@ function formatDate(dateStr) {
 }
 .section-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0;
@@ -550,10 +556,10 @@ function formatDate(dateStr) {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 14px;
   padding: 14px 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   cursor: pointer;
 }
 .task-card:active {
@@ -566,36 +572,52 @@ function formatDate(dateStr) {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid #2a2a2a;
+  border: 2px solid var(--line-2);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .checkbox.checked {
-  background: #f5f0e8;
-  border-color: #f5f0e8;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+/* Текст задачи и плашка с датой. Плашка стоит справа от текста, а если рядом
+   с ней не помещается даже самое длинное слово, переносится под текст: так ни
+   плашка, ни корзина не вылезают за карточку на узком экране. */
+.task-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 .task-text {
   flex: 1;
+  /* Слово длиннее всей строки (например, ссылку) переносим, а не выпускаем
+     за край. break-word, а не anywhere: иначе обычные слова рвались бы
+     посередине вместо переноса плашки. */
+  max-width: 100%;
+  overflow-wrap: break-word;
   font-size: 15px;
-  color: #ffffff;
+  color: var(--strong);
 }
 .task-card.done .task-text {
   text-decoration: line-through;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .delete-btn {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   cursor: pointer;
   padding: 4px;
   display: flex;
   align-items: center;
 }
 .delete-btn:active {
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .empty {
   display: flex;
@@ -607,7 +629,7 @@ function formatDate(dateStr) {
 }
 .empty-text {
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-align: center;
   line-height: 1.5;
   margin: 0;
@@ -616,12 +638,12 @@ function formatDate(dateStr) {
 .congrats {
   text-align: center;
   padding: 16px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
 }
 .congrats-text {
   font-size: 16px;
-  color: #f5f0e8;
+  color: var(--accent);
   font-weight: 500;
 }
 .add-goal-form {
@@ -635,19 +657,19 @@ function formatDate(dateStr) {
   gap: 12px;
 }
 .goal-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .goal-card.urgent {
-  border-color: #2a2a2a;
+  border-color: var(--line-2);
 }
 .goal-card.overdue {
-  border-color: #2a2a2a;
+  border-color: var(--line-2);
 }
 .goal-header {
   display: flex;
@@ -662,7 +684,7 @@ function formatDate(dateStr) {
 .goal-title {
   font-size: 16px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
 }
 .goal-meta {
   display: flex;
@@ -671,37 +693,37 @@ function formatDate(dateStr) {
 }
 .deadline-badge {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .deadline-badge.urgent {
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .deadline-badge.overdue {
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .progress-text {
   font-size: 12px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .goal-progress-wrap {
   width: 100%;
   height: 6px;
-  background: #2a2a2a;
+  background: var(--line-2);
   border-radius: 10px;
   overflow: hidden;
 }
 .goal-progress-bar {
   height: 100%;
-  background: #f5f0e8;
+  background: var(--accent);
   border-radius: 10px;
   transition: width 0.3s ease;
 }
 .goal-progress-bar.urgent {
-  background: #9a9a92;
+  background: var(--text-2);
 }
 .goal-progress-bar.overdue {
-  background: #9a9a92;
+  background: var(--text-2);
 }
 .steps-list {
   display: flex;
@@ -717,11 +739,11 @@ function formatDate(dateStr) {
 .step-text {
   flex: 1;
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
 }
 .step-text.done {
   text-decoration: line-through;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .add-step-row {
   display: flex;
@@ -730,46 +752,46 @@ function formatDate(dateStr) {
 }
 .step-input {
   flex: 1;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 14px;
   outline: none;
-  background: #0a0a0a;
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--strong);
 }
 .step-input::placeholder {
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .step-input:focus {
-  border-color: #f5f0e8;
+  border-color: var(--accent);
 }
 .add-step-btn {
   width: 34px;
   height: 34px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   border: none;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #f5f0e8;
+  color: var(--accent);
   flex-shrink: 0;
 }
 .goal-card.completed {
-  border-color: #f5f0e8;
+  border-color: var(--accent);
 }
 .deadline-badge.completed {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .goal-progress-bar.completed {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding-top: var(--safe-top);
   padding-left: 24px;
   padding-right: 24px;
@@ -789,24 +811,24 @@ function formatDate(dateStr) {
 .empty-title {
   font-size: 20px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   text-align: center;
   margin: 0;
 }
 
 .goal-input {
   width: 100%;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   padding: 12px 16px;
   font-size: 15px;
   outline: none;
-  background: #1a1a1a;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--strong);
   box-sizing: border-box;
 }
 .goal-input:focus {
-  border-color: #f5f0e8;
+  border-color: var(--accent);
 }
 
 .goal-date-row {
@@ -816,17 +838,17 @@ function formatDate(dateStr) {
 }
 .date-label {
   flex: 1;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   padding: 12px 16px;
-  background: #1a1a1a;
+  background: var(--surface-2);
   cursor: pointer;
   position: relative;
   display: block;
 }
 .date-label-text {
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   display: block;
 }
 .date-hidden {
@@ -844,22 +866,22 @@ function formatDate(dateStr) {
   height: 44px;
   min-width: 44px;
   padding: 0 12px;
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #9a9a92;
+  color: var(--text-2);
   font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
 }
 .date-btn.set {
-  color: #f5f0e8;
-  border-color: #5a5a55;
+  color: var(--accent);
+  border-color: var(--text-3);
 }
 .date-btn:active {
   transform: scale(0.95);
@@ -869,19 +891,21 @@ function formatDate(dateStr) {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #9a9a92;
-  border: 1px solid #2a2a2a;
+  color: var(--text-2);
+  border: 1px solid var(--line-2);
   border-radius: 8px;
   padding: 2px 8px;
   white-space: nowrap;
   flex-shrink: 0;
+  /* Перенесённая под текст плашка остаётся у правого края, как в соседних строках. */
+  margin-left: auto;
 }
 .task-card.planned {
   background: transparent;
   border-style: dashed;
 }
 .task-card.planned .task-text {
-  color: #c9c4bb;
+  color: var(--text-soft);
 }
 
 .sheet-backdrop {
@@ -896,8 +920,8 @@ function formatDate(dateStr) {
 .sheet {
   width: 100%;
   max-width: 430px;
-  background: #141414;
-  border-top: 1px solid #2a2a2a;
+  background: var(--surface);
+  border-top: 1px solid var(--line-2);
   border-radius: 22px 22px 0 0;
   padding: 18px 20px calc(env(safe-area-inset-bottom) + 20px);
   display: flex;
@@ -908,11 +932,11 @@ function formatDate(dateStr) {
 .sheet-title {
   margin: 0;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .sheet-list {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -927,8 +951,8 @@ function formatDate(dateStr) {
   box-sizing: border-box;
   background: none;
   border: none;
-  border-bottom: 1px solid #2a2a2a;
-  color: #f5f0e8;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--accent);
   font-size: 15px;
   text-align: left;
   cursor: pointer;
@@ -937,7 +961,7 @@ function formatDate(dateStr) {
   border-bottom: none;
 }
 .sheet-row:active {
-  background: #202020;
+  background: var(--surface-hover);
 }
 .remind-row:active {
   background: none;
@@ -946,17 +970,17 @@ function formatDate(dateStr) {
   flex: 1;
 }
 .row-meta {
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 13px;
 }
 .row-check {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .time-input {
-  background: #0a0a0a;
-  border: 1px solid #2a2a2a;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
   border-radius: 8px;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 15px;
   padding: 4px 8px;
   outline: none;
@@ -966,14 +990,14 @@ function formatDate(dateStr) {
   height: 28px;
   border-radius: 14px;
   border: none;
-  background: #2a2a2a;
+  background: var(--line-2);
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s;
 }
 .switch.on {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .knob {
   position: absolute;
@@ -982,24 +1006,24 @@ function formatDate(dateStr) {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #5a5a55;
+  background: var(--text-3);
   transition:
     transform 0.2s,
     background 0.2s;
 }
 .switch.on .knob {
   transform: translateX(18px);
-  background: #0a0a0a;
+  background: var(--bg);
 }
 .sheet-hint {
   margin: -4px 4px 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .sheet-apply {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 14px;
   padding: 15px;

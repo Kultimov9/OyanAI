@@ -285,14 +285,14 @@ async function join() {
   margin-bottom: 16px;
 }
 .invite-card {
-  background: #141414;
-  border: 1px solid #f5f0e8;
+  background: var(--surface);
+  border: 1px solid var(--accent);
   border-radius: 16px;
   padding: 14px 16px;
 }
 .invite-text {
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
   line-height: 1.5;
   margin: 0 0 12px;
 }
@@ -306,8 +306,8 @@ async function join() {
 }
 .btn-accept {
   flex: 1;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 10px;
   padding: 11px;
@@ -318,8 +318,8 @@ async function join() {
 .btn-decline {
   flex: 1;
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
   border-radius: 10px;
   padding: 11px;
   font-size: 14px;
@@ -327,7 +327,7 @@ async function join() {
 }
 .section-label {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 10px;
@@ -360,8 +360,8 @@ async function join() {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 14px 16px;
 }
@@ -382,12 +382,12 @@ async function join() {
 .pc-name {
   font-size: 15px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
 }
 .pc-streak {
   margin-left: 8px;
   font-size: 12px;
-  color: #f5f0e8;
+  color: var(--accent);
   white-space: nowrap;
 }
 .pc-header .pair-del {
@@ -397,7 +397,7 @@ async function join() {
   margin-left: auto;
   background: none;
   border: none;
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 13px;
   cursor: pointer;
   padding: 0;
@@ -418,7 +418,7 @@ async function join() {
 }
 .pc-who {
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -426,7 +426,7 @@ async function join() {
 }
 .pc-when {
   font-size: 12px;
-  color: #5a5a55;
+  color: var(--text-3);
   margin-left: auto;
 }
 .pc-check {
@@ -435,9 +435,9 @@ async function join() {
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid #2a2a2a;
-  background: #1a1a1a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 12px;
   display: flex;
   align-items: center;
@@ -448,8 +448,8 @@ async function join() {
   margin-left: 8px;
 }
 .pc-check.done {
-  background: #22c55e;
-  border-color: #22c55e;
+  background: var(--ok);
+  border-color: var(--ok);
   color: #0a0a0a;
 }
 .pc-check.friend {
@@ -457,8 +457,8 @@ async function join() {
 }
 .pc-nudge {
   margin-left: auto;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 999px;
   padding: 8px 14px;
@@ -472,7 +472,7 @@ async function join() {
 .pc-nudged {
   margin-left: auto;
   font-size: 12px;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .pc-nudged + .pc-check {
   margin-left: 8px;
@@ -499,9 +499,9 @@ async function join() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
   font-size: 14px;
   font-weight: 600;
 }
@@ -511,7 +511,7 @@ async function join() {
 }
 .pc-avatar.done img,
 .pc-avatar.done .pc-av-letter {
-  border-color: #22c55e;
+  border-color: var(--ok);
 }
 .pc-badge {
   position: absolute;
@@ -520,12 +520,12 @@ async function join() {
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--ok);
   color: #0a0a0a;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #141414;
+  border: 2px solid var(--surface);
 }
 .pc-heatmap {
   display: flex;
@@ -541,12 +541,12 @@ async function join() {
   width: 9px;
   height: 9px;
   border-radius: 3px;
-  background: #242424;
+  background: var(--line);
   flex: 1;
   max-width: 12px;
 }
 .hm-dot.on {
-  background: #22c55e;
+  background: var(--ok);
 }
 .pair-main {
   display: flex;
@@ -564,16 +564,16 @@ async function join() {
 .pair-name {
   font-size: 15px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .pair-sub {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 2px 0 0;
 }
 .pair-sub.pending {
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .pair-status {
   display: flex;
@@ -597,9 +597,9 @@ async function join() {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid #2a2a2a;
-  background: #1a1a1a;
-  color: #5a5a55;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text-3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -607,22 +607,22 @@ async function join() {
 .circle .plus {
   font-size: 20px;
   line-height: 1;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .circle.done {
-  background: #22c55e;
-  border-color: #22c55e;
+  background: var(--ok);
+  border-color: var(--ok);
   color: #0a0a0a;
 }
 .status-label {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .reshare-btn {
   flex-shrink: 0;
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #f5f0e8;
+  border: 1px solid var(--line-2);
+  color: var(--accent);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 13px;
@@ -637,7 +637,7 @@ async function join() {
 .pair-del {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   padding: 4px;
   cursor: pointer;
   display: flex;
@@ -645,8 +645,8 @@ async function join() {
 }
 .remove-btn {
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
   border-radius: 10px;
   padding: 8px 14px;
   font-size: 13px;
@@ -670,20 +670,20 @@ async function join() {
 .pm {
   width: 100%;
   max-width: 320px;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 20px;
 }
 .pm-title {
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0 0 8px;
 }
 .pm-desc {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   line-height: 1.5;
   margin: 0 0 18px;
 }
@@ -693,22 +693,22 @@ async function join() {
 }
 .pm-cancel {
   flex: 1;
-  background: #2a2a2a;
+  background: var(--fill);
   border: none;
   border-radius: 12px;
   padding: 13px;
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
 }
 .pm-confirm {
   flex: 1;
-  background: #f5f0e8;
+  background: var(--accent);
   border: none;
   border-radius: 12px;
   padding: 13px;
   font-size: 15px;
-  color: #0a0a0a;
+  color: var(--bg);
   font-weight: 500;
   cursor: pointer;
 }
@@ -717,7 +717,7 @@ async function join() {
   width: 100%;
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 13px;
   text-align: center;
   cursor: pointer;
@@ -730,20 +730,20 @@ async function join() {
 }
 .join-input {
   flex: 1;
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
   outline: none;
 }
 .join-input::placeholder {
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .join-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 10px;
   padding: 10px 16px;
@@ -755,12 +755,12 @@ async function join() {
   opacity: 0.5;
 }
 .join-error {
-  color: #f5f0e8;
+  color: var(--accent);
   font-size: 12px;
   margin: 8px 0 0;
 }
 .join-ok {
-  color: #22c55e;
+  color: var(--ok);
   font-size: 12px;
   margin: 8px 0 0;
 }

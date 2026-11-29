@@ -5,12 +5,16 @@ import { Capacitor } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
 import router from './router'
 import App from './App.vue'
+import { initTheme } from './composables/useTheme'
 import './style.css'
 
 // Класс платформы на <html> — от него зависят верхние отступы (см. style.css).
 // На iOS webview уходит под статус-бар и нужен большой отступ, на Android он
 // начинается ниже статус-бара, и тот же отступ давал пустую полосу сверху.
 document.documentElement.classList.add(`platform-${Capacitor.getPlatform()}`)
+
+// Тема — до монтирования: первый кадр сразу в выбранной теме.
+initTheme()
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)

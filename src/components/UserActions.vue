@@ -167,7 +167,7 @@ async function doReport() {
 .dots-btn {
   background: transparent;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   cursor: pointer;
   padding: 6px;
   display: flex;
@@ -185,8 +185,8 @@ async function doReport() {
 }
 .ua-sheet,
 .ua-modal {
-  background: #141414;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 18px;
   width: 100%;
@@ -200,17 +200,17 @@ async function doReport() {
 }
 .ua-name {
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
   margin: 0 0 6px;
   text-align: center;
 }
 .ua-item {
-  background: #1a1a1a;
-  border: 1px solid #242424;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px;
   font-size: 15px;
-  color: #f5f0e8;
+  color: var(--accent);
   cursor: pointer;
 }
 /* Деструктивное действие выделено, но приглушённо — не кричит. */
@@ -220,54 +220,54 @@ async function doReport() {
 .ua-item.quiet {
   background: transparent;
   border: none;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .ua-title {
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .ua-desc {
   font-size: 14px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .ua-label {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #5a5a55;
+  color: var(--text-3);
   margin: 8px 0 0;
 }
 .ua-reason {
-  background: #1a1a1a;
-  border: 1px solid #242424;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
   text-align: left;
 }
 .ua-reason.on {
-  border-color: #f5f0e8;
-  color: #f5f0e8;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .ua-details {
-  background: #1a1a1a;
-  border: 1px solid #242424;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
   font-family: inherit;
   resize: none;
   outline: none;
 }
 .ua-details::placeholder {
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .ua-error {
   font-size: 13px;
@@ -290,8 +290,8 @@ async function doReport() {
 }
 .ua-cancel {
   background: transparent;
-  border: 1px solid #2a2a2a;
-  color: #9a9a92;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
 }
 .ua-confirm {
   background: #ef4444;
@@ -299,8 +299,8 @@ async function doReport() {
   color: #ffffff;
 }
 .ua-confirm.neutral {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
 }
 .ua-cancel:disabled,
 .ua-confirm:disabled {

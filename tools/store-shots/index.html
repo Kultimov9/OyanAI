@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oyan — стенд скриншотов</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* То же, что .app в App.vue (там стиль scoped). */
+      .app {
+        max-width: 430px;
+        margin: 0 auto;
+        min-height: 100vh;
+        position: relative;
+        background: var(--bg);
+      }
+      /* Строка состояния iPhone поверх экрана. */
+      .statusbar {
+        position: fixed;
+        top: 0;
+        left: 50%;
+        width: 100%;
+        max-width: 430px;
+        height: 54px;
+        transform: translateX(-50%);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 34px 0 52px;
+        box-sizing: border-box;
+        pointer-events: none;
+        font: 600 17px/1 -apple-system, 'SF Pro Text', Inter, sans-serif;
+        /* Цвет значков — как у статус-бара iOS: светлый на тёмной теме,
+           тёмный на светлой. */
+        color: #fff;
+      }
+      html[data-theme='light'] .statusbar {
+        color: #000;
+      }
+      .sb-island {
+        position: absolute;
+        left: 50%;
+        top: 11px;
+        width: 126px;
+        height: 37px;
+        margin-left: -63px;
+        border-radius: 20px;
+        background: #000;
+      }
+      .sb-icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./harness.js"></script>
+  </body>
+</html>

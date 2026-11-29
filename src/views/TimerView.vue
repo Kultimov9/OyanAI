@@ -12,19 +12,19 @@
 
     <div class="circle-wrap">
       <svg viewBox="0 0 120 120" class="circle-svg">
-        <circle cx="60" cy="60" r="54" fill="none" stroke="#1a1a1a" stroke-width="8" />
+        <!-- Цвета — через style, а не атрибут stroke: так они берутся из темы. -->
+        <circle cx="60" cy="60" r="54" fill="none" style="stroke: var(--track)" stroke-width="8" />
         <circle
           cx="60"
           cy="60"
           r="54"
           fill="none"
-          stroke="#f5f0e8"
           stroke-width="8"
           stroke-linecap="round"
           stroke-dasharray="339.3"
           :stroke-dashoffset="dashOffset"
           transform="rotate(-90 60 60)"
-          style="transition: stroke-dashoffset 1s linear"
+          style="stroke: var(--accent); transition: stroke-dashoffset 1s linear"
         />
       </svg>
       <div class="timer-text">{{ formattedTime }}</div>
@@ -333,7 +333,7 @@ function disableWakeLock() {
   background: none;
   border: none;
   font-size: 15px;
-  color: #f5f0e8;
+  color: var(--accent);
   cursor: pointer;
   padding: 0;
 }
@@ -350,12 +350,12 @@ function disableWakeLock() {
 .habit-name {
   font-size: 22px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .hint {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
   text-align: center;
 }
@@ -377,7 +377,7 @@ function disableWakeLock() {
 .timer-text {
   font-size: 42px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
   z-index: 1;
 }
 .actions {
@@ -388,8 +388,8 @@ function disableWakeLock() {
   margin-top: 16px;
 }
 .main-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 16px;
   padding: 18px;
@@ -398,26 +398,26 @@ function disableWakeLock() {
   cursor: pointer;
 }
 .main-btn.pause {
-  background: #2a2a2a;
-  color: #f5f0e8;
+  background: var(--fill);
+  color: var(--accent);
 }
 .main-btn:active {
   transform: scale(0.98);
 }
 .secondary-btn {
-  background: #2a2a2a;
+  background: var(--fill);
   border: none;
   border-radius: 12px;
   padding: 14px;
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
 }
 .skip-btn {
   background: none;
   border: none;
   font-size: 14px;
-  color: #5a5a55;
+  color: var(--text-3);
   cursor: pointer;
   padding: 8px;
 }

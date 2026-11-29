@@ -210,8 +210,8 @@ onUnmounted(() => {
   width: 100%;
   max-width: 430px;
   max-height: 90vh;
-  background: #141414;
-  border-top: 1px solid #2a2a2a;
+  background: var(--surface);
+  border-top: 1px solid var(--line-2);
   border-radius: 22px 22px 0 0;
   padding: 18px 20px calc(env(safe-area-inset-bottom) + 18px);
   display: flex;
@@ -228,7 +228,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
 }
 .close {
   width: 32px;
@@ -236,7 +236,7 @@ onUnmounted(() => {
   margin-right: -8px;
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
@@ -263,8 +263,8 @@ onUnmounted(() => {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #242424;
-  color: #f5f0e8;
+  background: var(--line);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -283,21 +283,21 @@ onUnmounted(() => {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
 }
 .step.ok .step-title {
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .step-text {
   margin: 3px 0 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .small-btn {
   flex: none;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 10px;
   padding: 9px 14px;
@@ -311,37 +311,37 @@ onUnmounted(() => {
   padding-left: 38px;
 }
 .chip {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
   border-radius: 999px;
   padding: 7px 14px;
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
 }
 .chip.on {
-  background: #f5f0e8;
-  border-color: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
   font-weight: 600;
 }
 .steps {
   margin: 0;
   padding: 14px 14px 14px 34px;
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
   border-radius: 14px;
   display: flex;
   flex-direction: column;
   gap: 7px;
   font-size: 13px;
   line-height: 1.45;
-  color: #c9c4bb;
+  color: var(--text-soft);
 }
 .primary {
   flex: none;
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 14px;
   padding: 15px;
@@ -353,7 +353,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #9a9a92;
+  color: var(--text-2);
   text-align: center;
 }
 .link {
@@ -362,7 +362,7 @@ onUnmounted(() => {
   border: none;
   padding: 2px 8px;
   font-size: 13px;
-  color: #5a5a55;
+  color: var(--text-3);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -388,13 +388,13 @@ onUnmounted(() => {
   margin: 6px 0 0;
   font-size: 18px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
 }
 .done-text {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .sheet-enter-active,
 .sheet-leave-active {

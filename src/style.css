@@ -5,10 +5,110 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ── Цвета ──
+   Две темы: тёмная (по умолчанию) и светлая. Тема — атрибут data-theme на
+   <html>, его ставит useTheme.js. Экраны, которые всегда тёмные (вход,
+   онбординг, просмотр фото), ставят data-theme="dark" на свой корень:
+   переменные наследуются, и всё внутри берёт тёмные значения.
+
+   Значения тёмной темы — ровно те цвета, что были в стилях до появления
+   светлой. Светлая — тёплая, «молочная»: фон в тон фирменного кремового,
+   карточки белые, текст тёплый почти чёрный. Акцент меняется местами:
+   кремовые кнопки с чёрным текстом становятся чёрными с кремовым. */
+:root,
+[data-theme='dark'] {
+  --bg: #0a0a0a; /* фон экрана; он же текст на акцентных кнопках */
+  --surface: #141414; /* карточки */
+  --surface-2: #1a1a1a; /* строки, поля ввода, плашки */
+  --surface-hover: #202020; /* нажатая строка */
+  --track: #1a1a1a; /* пустая дорожка: кольцо таймера, пустые клетки */
+  --line-faint: #1c1c1c; /* едва заметные разделители */
+  --line: #242424; /* рамки */
+  --line-2: #2a2a2a; /* рамки поярче, дорожки, вторичные кнопки */
+  --text-3: #5a5a55; /* подсказки */
+  --text-2: #9a9a92; /* второстепенный текст */
+  --text-soft: #c9c4bb;
+  --text-mild: #e2e2dc;
+  --accent: #f5f0e8; /* основной текст и главные кнопки */
+  --strong: #ffffff; /* заголовки */
+  /* Тепловая карта: нет активности → максимум. */
+  --heat-0: #2a2a2a;
+  --heat-1: #4a4a45;
+  --heat-2: #8a8a82;
+  --heat-3: #f5f0e8;
+  /* Приподнятая заливка: пузырь AI, вторичные кнопки, чипы. В тёмной теме
+     совпадает с --line-2, в светлой — мягче рамки. */
+  --fill: #2a2a2a;
+  --violet-track: #2a2140;
+  --danger-line: #3a2020;
+  --ok: #22c55e;
+  --pill-bg: #222222;
+  --pill-line: #333333;
+  /* Тени всплывающих плашек. На светлом фоне чёрная тень выглядит грязной —
+     там она тёплая и слабее. */
+  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow-strong: rgba(0, 0, 0, 0.6);
+  /* Стекло: плавающий таб-бар и строка ввода в чате (как Liquid Glass в
+     iOS 26). Фон полупрозрачный — сквозь него размыто виден контент.
+     rim — светлая кромка сверху, sheen — блик, pill — линза под активной
+     вкладкой. */
+  --glass-bg: rgba(32, 32, 32, 0.62);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --glass-rim: rgba(255, 255, 255, 0.12);
+  --glass-sheen: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.45);
+  --glass-pill: rgba(255, 255, 255, 0.11);
+  --glass-pill-rim: rgba(255, 255, 255, 0.1);
+  /* Графики (Chart.js читает их в ProgressChart.vue). */
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-fill: rgba(245, 240, 232, 0.1);
+  --chart-fill-2: rgba(154, 154, 146, 0.1);
+}
+
+[data-theme='light'] {
+  --bg: #f4efe7;
+  --surface: #ffffff;
+  --surface-2: #fbf8f3;
+  --surface-hover: #efe8dd;
+  --track: #e8e1d6;
+  --line-faint: #ece5da;
+  --line: #e6dfd4;
+  --line-2: #dcd4c7;
+  --text-3: #a39b8f;
+  --text-2: #736d64;
+  --text-soft: #4f4a43;
+  --text-mild: #2f2b26;
+  --accent: #1f1c18;
+  --strong: #161412;
+  --heat-0: #e7e0d4;
+  --heat-1: #cbc1b1;
+  --heat-2: #8f877a;
+  --heat-3: #48433c;
+  --fill: #ebe5da;
+  --violet-track: #e4dcf6;
+  --danger-line: #f1cfcf;
+  --ok: #16a34a;
+  --pill-bg: #ffffff;
+  --pill-line: #e2dacd;
+  --shadow: rgba(60, 45, 25, 0.14);
+  --shadow-strong: rgba(60, 45, 25, 0.18);
+  --glass-bg: rgba(255, 253, 249, 0.66);
+  --glass-line: rgba(31, 28, 24, 0.08);
+  --glass-rim: rgba(255, 255, 255, 0.9);
+  --glass-sheen: rgba(255, 255, 255, 0.45);
+  --glass-shadow: rgba(60, 45, 25, 0.14);
+  --glass-pill: rgba(31, 28, 24, 0.07);
+  --glass-pill-rim: rgba(255, 255, 255, 0.75);
+  --chart-grid: rgba(31, 28, 24, 0.07);
+  --chart-fill: rgba(31, 28, 24, 0.06);
+  --chart-fill-2: rgba(115, 109, 100, 0.1);
+}
+
 html {
   overscroll-behavior: none;
   overflow: hidden;
   height: 100%;
+  background: var(--bg);
 }
 
 body {
@@ -17,8 +117,8 @@ body {
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  background: #0a0a0a;
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--strong);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
   overflow: hidden;
@@ -53,6 +153,10 @@ select {
   --safe-top: max(env(safe-area-inset-top), 54px);
   --page-top: max(60px, calc(env(safe-area-inset-top) + 16px));
   --home-top: max(80px, calc(env(safe-area-inset-top) + 24px));
+  /* Плавающий таб-бар: отступ снизу (над полоской «домой» iPhone) и высота.
+     Страницы оставляют под него 100px снизу. */
+  --nav-bottom: 16px;
+  --nav-height: 62px;
 }
 html.platform-android {
   --safe-top: calc(env(safe-area-inset-top) + 12px);

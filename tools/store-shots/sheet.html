@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Oyan — все кадры для App Store</title>
+    <style>
+      /* Обзор готовых кадров: sheet.html?lang=kk */
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #1b1b1f;
+        font: 14px Inter, -apple-system, sans-serif;
+        color: #ccc;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
+      }
+      figure {
+        margin: 0;
+      }
+      img {
+        width: 100%;
+        border-radius: 12px;
+        display: block;
+      }
+      figcaption {
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid" id="grid"></div>
+    <script type="module">
+      import { FRAMES } from './frames.js'
+      const lang = new URLSearchParams(location.search).get('lang') || 'ru'
+      const grid = document.getElementById('grid')
+      for (const f of FRAMES) {
+        const fig = document.createElement('figure')
+        const img = document.createElement('img')
+        img.src = `./out/${lang}/${f.id}.png?${Date.now()}`
+        const cap = document.createElement('figcaption')
+        cap.textContent = f.id
+        fig.append(img, cap)
+        grid.append(fig)
+      }
+    </script>
+  </body>
+</html>

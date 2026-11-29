@@ -144,12 +144,12 @@ function scrollToBottom() {
 .title {
   font-size: 28px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .subtitle {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .messages {
@@ -173,7 +173,7 @@ function scrollToBottom() {
 }
 .empty-text {
   font-size: 15px;
-  color: #9a9a92;
+  color: var(--text-2);
   line-height: 1.5;
   max-width: 280px;
 }
@@ -184,12 +184,12 @@ function scrollToBottom() {
   width: 100%;
 }
 .suggestion-btn {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border: none;
   border-radius: 12px;
   padding: 12px 16px;
   font-size: 14px;
-  color: #f5f0e8;
+  color: var(--accent);
   cursor: pointer;
   text-align: left;
 }
@@ -204,24 +204,24 @@ function scrollToBottom() {
 }
 .message.user {
   align-self: flex-end;
-  background: #f5f0e8;
+  background: var(--accent);
   border-bottom-right-radius: 4px;
 }
 .message.assistant {
   align-self: flex-start;
-  background: #2a2a2a;
+  background: var(--fill);
   border-bottom-left-radius: 4px;
 }
 .message-text {
   font-size: 15px;
   margin: 0;
-  color: #ffffff;
+  color: var(--strong);
 }
 .message.user .message-text {
-  color: #0a0a0a;
+  color: var(--bg);
 }
 .typing {
-  color: #9a9a92 !important;
+  color: var(--text-2) !important;
   font-style: italic;
 }
 .quick-suggestions {
@@ -231,65 +231,77 @@ function scrollToBottom() {
   margin-top: 4px;
 }
 .quick-btn {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border: none;
   border-radius: 20px;
   padding: 8px 14px;
   font-size: 13px;
-  color: #f5f0e8;
+  color: var(--accent);
   cursor: pointer;
 }
 .quick-btn:active {
   transform: scale(0.97);
 }
 .input-row {
+  /* Стеклянная капсула над таб-баром — в одном стиле с ним. */
   position: fixed;
-  bottom: 80px;
+  bottom: calc(var(--nav-bottom) + var(--nav-height) + 10px);
   left: 50%;
   transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
+  width: calc(100% - 28px);
+  max-width: calc(430px - 28px);
   display: flex;
-  gap: 10px;
-  padding: 12px 24px;
-  background: rgba(26, 26, 26, 0.92);
-  backdrop-filter: blur(12px);
-  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border: 0.5px solid var(--glass-line);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    0 10px 28px var(--glass-shadow);
 }
 .chat-input {
   flex: 1;
-  border: 1px solid #2a2a2a;
-  border-radius: 12px;
-  padding: 12px 16px;
+  min-width: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
   font-size: 15px;
   outline: none;
-  background: #1a1a1a;
-  color: #ffffff;
+  background: transparent;
+  color: var(--strong);
 }
-.chat-input:focus {
-  border-color: #f5f0e8;
+.chat-input::placeholder {
+  color: var(--text-3);
 }
 .send-btn {
-  width: 44px;
-  height: 44px;
-  background: #f5f0e8;
+  width: 40px;
+  height: 40px;
+  background: var(--accent);
   border: none;
-  border-radius: 12px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #0a0a0a;
+  color: var(--bg);
   flex-shrink: 0;
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease;
 }
 .send-btn:disabled {
-  background: #2a2a2a;
+  background: var(--fill);
+  color: var(--text-3);
 }
 .send-btn:active:not(:disabled) {
   transform: scale(0.95);
 }
 .page-header {
-  background: #0a0a0a;
+  background: var(--bg);
   padding-top: max(env(safe-area-inset-top), 0px);
   padding-left: 24px;
   padding-right: 24px;

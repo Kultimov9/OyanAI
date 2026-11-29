@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Oyan — кадр для App Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Макет рассчитан на ширину 1290. Под размер, который просит App Store
+         Connect, его масштабирует compose.js (см. fitToWindow). */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1290px;
+        height: 2796px;
+        overflow: hidden;
+        background: #0b0612;
+        font-family: Inter, -apple-system, sans-serif;
+        color: #f5f0e8;
+        -webkit-font-smoothing: antialiased;
+      }
+      .frame {
+        position: relative;
+        width: 1290px;
+        height: 2796px;
+        overflow: hidden;
+        background:
+          radial-gradient(70% 34% at 50% 16%, rgba(124, 92, 255, 0.34), transparent 72%),
+          radial-gradient(60% 30% at 50% 78%, rgba(206, 92, 255, 0.2), transparent 72%),
+          #0b0612;
+      }
+
+      /* ── Заголовок ── */
+      .head {
+        position: absolute;
+        top: 150px;
+        left: 80px;
+        right: 80px;
+        text-align: center;
+      }
+      .eyebrow {
+        display: inline-block;
+        margin-bottom: 34px;
+        padding: 12px 30px;
+        border-radius: 999px;
+        background: linear-gradient(100deg, #8a5cff, #ce5cff);
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #fff;
+      }
+      .title {
+        /* Строка заголовка не переносится: если не влезает, compose.js
+           уменьшает шрифт. */
+        white-space: nowrap;
+        font-family: Unbounded, Inter, sans-serif;
+        font-weight: 700;
+        font-size: 100px;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .title .accent {
+        background: linear-gradient(100deg, #9a7bff 10%, #d77bff 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .sub {
+        margin: 34px auto 0;
+        max-width: 1040px;
+        font-size: 44px;
+        font-weight: 500;
+        line-height: 1.38;
+        color: #a9a2b2;
+        text-wrap: balance;
+      }
+
+      /* ── Телефон ── */
+      .phone {
+        position: absolute;
+        left: 50%;
+        width: 960px;
+        margin-left: -480px;
+        padding: 22px;
+        border-radius: 150px;
+        background: linear-gradient(150deg, #2c2536, #0e0b14 60%);
+        box-shadow:
+          0 0 0 3px rgba(255, 255, 255, 0.09),
+          0 80px 160px rgba(0, 0, 0, 0.6),
+          0 0 160px rgba(124, 92, 255, 0.28);
+      }
+      .phone img {
+        display: block;
+        width: 100%;
+        border-radius: 128px;
+      }
+
+      /* ── Баннер анти-скролла ── */
+      .banner {
+        position: absolute;
+        left: 70px;
+        right: 70px;
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        padding: 34px 40px;
+        border-radius: 64px;
+        background: rgba(48, 41, 61, 0.97);
+        box-shadow:
+          0 0 0 2px rgba(255, 255, 255, 0.1),
+          0 50px 120px rgba(0, 0, 0, 0.6);
+      }
+      .banner-icon {
+        flex: none;
+        width: 132px;
+        height: 132px;
+        padding: 20px;
+        border-radius: 32px;
+        background: radial-gradient(circle at 50% 45%, #2a1647, #0d0a12 75%);
+      }
+      .banner-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .banner-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 20px;
+      }
+      .banner-top b {
+        font-size: 44px;
+        font-weight: 600;
+      }
+      .banner-top span {
+        font-size: 36px;
+        color: rgba(245, 240, 232, 0.55);
+      }
+      .banner-body {
+        margin-top: 8px;
+        font-size: 41px;
+        line-height: 1.3;
+        color: rgba(245, 240, 232, 0.88);
+        text-wrap: balance;
+      }
+
+      /* ── Карточка-сторис ── */
+      .story {
+        position: absolute;
+        left: 50%;
+        top: 790px;
+        width: 816px;
+        height: 1451px;
+        margin-left: -408px;
+      }
+      .scard {
+        position: absolute;
+        inset: 0;
+        border-radius: 56px;
+        overflow: hidden;
+        background: #0a0a0a;
+      }
+      .scard img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .scard.main {
+        box-shadow:
+          0 0 0 3px rgba(245, 240, 232, 0.12),
+          0 80px 160px rgba(0, 0, 0, 0.65),
+          0 0 180px rgba(124, 92, 255, 0.32);
+      }
+      /* Карточки друзей — веером за главной. */
+      /* Приглушены и размыты: их надписи не должны читаться рядом с главной. */
+      .scard.fan {
+        transform-origin: 50% 100%;
+        opacity: 0.5;
+        filter: brightness(0.45) blur(6px);
+      }
+      .scard.fan-l {
+        transform: translateX(-27%) rotate(-8deg) scale(0.92);
+      }
+      .scard.fan-r {
+        transform: translateX(27%) rotate(8deg) scale(0.92);
+      }
+      .story-top {
+        position: absolute;
+        top: 30px;
+        left: 34px;
+        right: 34px;
+      }
+      .story-bar {
+        height: 7px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+      }
+      .story-bar i {
+        display: block;
+        width: 62%;
+        height: 100%;
+        background: #fff;
+      }
+      .story-who {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 26px;
+        font-size: 36px;
+      }
+      .story-who b {
+        font-weight: 600;
+      }
+      .story-who span {
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .story-ava {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7c5cff, #ce5cff);
+        box-shadow:
+          0 0 0 5px #0a0a0a,
+          0 0 0 9px #ce5cff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 34px;
+        color: #fff;
+      }
+      .story-views {
+        position: absolute;
+        left: 40px;
+        bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 36px;
+        font-weight: 600;
+      }
+      .story-views .faces {
+        display: flex;
+      }
+      .story-views .faces i {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: 5px solid #0a0a0a;
+      }
+      .story-views .faces i + i {
+        margin-left: -18px;
+      }
+      .story-views svg {
+        width: 46px;
+        height: 46px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 1.8;
+      }
+      .react {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 20px 38px 20px 20px;
+        border-radius: 999px;
+        background: #1f1830;
+        border: 2px solid rgba(245, 240, 232, 0.16);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        font-size: 42px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .react i {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+      }
+      .brand {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        font-family: Unbounded, Inter, sans-serif;
+        font-weight: 600;
+        font-size: 52px;
+        letter-spacing: 0.16em;
+      }
+      .brand svg {
+        width: 84px;
+        height: 84px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="frame" class="frame"></div>
+    <script type="module" src="./compose.js"></script>
+  </body>
+</html>

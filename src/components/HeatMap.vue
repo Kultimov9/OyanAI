@@ -62,7 +62,7 @@ function getCellClass(count) {
 }
 .heatmap-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
 }
 .grid {
@@ -75,16 +75,16 @@ function getCellClass(count) {
   border-radius: 4px;
 }
 .c0 {
-  background: #2a2a2a;
+  background: var(--heat-0);
 }
 .c1 {
-  background: #4a4a45;
+  background: var(--heat-1);
 }
 .c2 {
-  background: #8a8a82;
+  background: var(--heat-2);
 }
 .c3 {
-  background: #f5f0e8;
+  background: var(--heat-3);
 }
 .legend {
   display: flex;
@@ -93,7 +93,7 @@ function getCellClass(count) {
 }
 .legend-label {
   font-size: 11px;
-  color: #5a5a55;
+  color: var(--text-3);
 }
 .legend-cell {
   width: 12px;

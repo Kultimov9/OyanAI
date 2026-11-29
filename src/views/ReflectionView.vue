@@ -163,12 +163,12 @@ function moodEmoji(value) {
 .title {
   font-size: 28px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--strong);
   margin: 0;
 }
 .subtitle {
   font-size: 14px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 4px 0 0;
 }
 .section {
@@ -178,7 +178,7 @@ function moodEmoji(value) {
 }
 .section-label {
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0;
@@ -190,15 +190,15 @@ function moodEmoji(value) {
 .mood-btn {
   flex: 1;
   font-size: 28px;
-  background: #2a2a2a;
+  background: var(--fill);
   border: 2px solid transparent;
   border-radius: 14px;
   padding: 12px 0;
   cursor: pointer;
 }
 .mood-btn.selected {
-  border-color: #f5f0e8;
-  background: #1a1a1a;
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 .obstacle-list {
   display: flex;
@@ -206,29 +206,29 @@ function moodEmoji(value) {
   gap: 8px;
 }
 .obstacle-btn {
-  background: #2a2a2a;
+  background: var(--fill);
   border: 2px solid transparent;
   border-radius: 20px;
   padding: 8px 14px;
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   cursor: pointer;
 }
 .obstacle-btn.selected {
-  border-color: #f5f0e8;
-  background: #1a1a1a;
-  color: #f5f0e8;
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--accent);
 }
 .note-input {
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   border-radius: 12px;
   padding: 12px;
   font-size: 14px;
-  color: #ffffff;
+  color: var(--strong);
   resize: none;
   outline: none;
   font-family: inherit;
-  background: #1a1a1a;
+  background: var(--surface-2);
 }
 .stats {
   display: grid;
@@ -236,26 +236,26 @@ function moodEmoji(value) {
   gap: 10px;
 }
 .stat-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 14px;
   padding: 14px 10px;
   text-align: center;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
 }
 .stat-num {
   font-size: 24px;
   font-weight: 600;
-  color: #f5f0e8;
+  color: var(--accent);
   margin: 0;
 }
 .stat-label {
   font-size: 11px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 4px 0 0;
 }
 .save-btn {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 16px;
   padding: 18px;
@@ -272,10 +272,10 @@ function moodEmoji(value) {
   gap: 12px;
 }
 .history-card {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 14px 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -288,7 +288,7 @@ function moodEmoji(value) {
 .history-date {
   font-size: 14px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--strong);
 }
 .history-mood {
   font-size: 22px;
@@ -299,25 +299,25 @@ function moodEmoji(value) {
   gap: 6px;
 }
 .history-tag {
-  background: #2a2a2a;
+  background: var(--fill);
   border-radius: 20px;
   padding: 4px 10px;
   font-size: 12px;
-  color: #9a9a92;
+  color: var(--text-2);
 }
 .history-note {
   font-size: 13px;
-  color: #9a9a92;
+  color: var(--text-2);
   margin: 0;
   font-style: italic;
 }
 .save-btn:disabled {
-  background: #f5f0e8;
+  background: var(--accent);
 }
 .page-header {
   position: sticky;
   top: 0;
-  background: #0a0a0a;
+  background: var(--bg);
   padding: var(--safe-top) 24px 12px;
   z-index: 10;
 }

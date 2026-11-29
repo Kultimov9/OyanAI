@@ -226,8 +226,8 @@ function goHome() {
 <style scoped>
 .wake {
   min-height: 100vh;
-  background: #0a0a0a;
-  color: #f5f0e8;
+  background: var(--bg);
+  color: var(--accent);
   display: flex;
   flex-direction: column;
   padding: calc(var(--safe-top, 54px) + 12px) 28px calc(env(safe-area-inset-bottom) + 32px);
@@ -236,7 +236,7 @@ function goHome() {
   margin: 0;
   font-size: 13px;
   letter-spacing: 0.02em;
-  color: #5a5a55;
+  color: var(--text-3);
   text-align: center;
 }
 .center {
@@ -260,7 +260,7 @@ function goHome() {
   margin: 0;
   font-size: 15px;
   line-height: 1.55;
-  color: #9a9a92;
+  color: var(--text-2);
   text-align: center;
   text-wrap: balance;
 }
@@ -271,8 +271,8 @@ function goHome() {
   gap: 12px;
 }
 .primary {
-  background: #f5f0e8;
-  color: #0a0a0a;
+  background: var(--accent);
+  color: var(--bg);
   border: none;
   border-radius: 16px;
   padding: 17px;
@@ -285,8 +285,8 @@ function goHome() {
 }
 .quiet {
   background: transparent;
-  color: #9a9a92;
-  border: 1px solid #242424;
+  color: var(--text-2);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 15px;
   font-size: 15px;
@@ -295,7 +295,7 @@ function goHome() {
 .link {
   background: none;
   border: none;
-  color: #5a5a55;
+  color: var(--text-3);
   font-size: 13px;
   padding: 10px;
   margin-top: 4px;
@@ -305,7 +305,7 @@ function goHome() {
   margin: 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #9a9a92;
+  color: var(--text-2);
   text-align: center;
 }
 </style>

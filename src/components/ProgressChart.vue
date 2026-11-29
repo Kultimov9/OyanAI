@@ -6,7 +6,7 @@
 
 <script setup>
 import { t } from '../i18n'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import {
   Chart,
   LineElement,
@@ -19,6 +19,7 @@ import {
   Filler,
 } from 'chart.js'
 import { useHabitsStore } from '../stores/habits'
+import { theme } from '../composables/useTheme'
 
 Chart.register(
   LineElement,
@@ -65,8 +66,14 @@ const last14Days = () => {
   return days
 }
 
-onMounted(() => {
+// Chart.js рисует на canvas и CSS-переменные сам не видит: цвета берём из
+// темы при построении, а при смене темы строим график заново.
+function build() {
   const data = last14Days()
+  const css = getComputedStyle(chartEl.value)
+  const c = (name) => css.getPropertyValue(name).trim()
+  const main = c('--accent')
+  const second = c('--text-2')
 
   chart = new Chart(chartEl.value, {
     type: 'line',
@@ -76,10 +83,10 @@ onMounted(() => {
         {
           label: t('progress.chartLabel'),
           data: data.map((d) => d.completed),
-          borderColor: '#f5f0e8',
-          backgroundColor: 'rgba(245, 240, 232, 0.1)',
+          borderColor: main,
+          backgroundColor: c('--chart-fill'),
           borderWidth: 2.5,
-          pointBackgroundColor: '#f5f0e8',
+          pointBackgroundColor: main,
           pointRadius: 4,
           pointHoverRadius: 6,
           tension: 0.4,
@@ -88,10 +95,10 @@ onMounted(() => {
         {
           label: 'Streak',
           data: data.map((d) => d.streak),
-          borderColor: '#9a9a92',
-          backgroundColor: 'rgba(154, 154, 146, 0.1)',
+          borderColor: second,
+          backgroundColor: c('--chart-fill-2'),
           borderWidth: 2.5,
-          pointBackgroundColor: '#9a9a92',
+          pointBackgroundColor: second,
           pointRadius: 4,
           pointHoverRadius: 6,
           tension: 0.4,
@@ -110,16 +117,16 @@ onMounted(() => {
           position: 'top',
           labels: {
             font: { family: 'Inter', size: 12 },
-            color: '#9a9a92',
+            color: second,
             boxWidth: 12,
             padding: 16,
           },
         },
         tooltip: {
-          backgroundColor: '#1a1a1a',
-          titleColor: '#ffffff',
-          bodyColor: '#9a9a92',
-          borderColor: '#2a2a2a',
+          backgroundColor: c('--surface-2'),
+          titleColor: c('--strong'),
+          bodyColor: second,
+          borderColor: c('--line-2'),
           borderWidth: 1,
           padding: 10,
           titleFont: { family: 'Inter', weight: '600' },
@@ -131,7 +138,7 @@ onMounted(() => {
           grid: { display: false },
           ticks: {
             font: { family: 'Inter', size: 10 },
-            color: '#9a9a92',
+            color: second,
             maxRotation: 0,
             maxTicksLimit: 7,
           },
@@ -139,17 +146,24 @@ onMounted(() => {
         y: {
           beginAtZero: true,
           grid: {
-            color: 'rgba(255, 255, 255, 0.06)',
+            color: c('--chart-grid'),
           },
           ticks: {
             font: { family: 'Inter', size: 11 },
-            color: '#9a9a92',
+            color: second,
             stepSize: 1,
           },
         },
       },
     },
   })
+}
+
+onMounted(build)
+
+watch(theme, () => {
+  chart?.destroy()
+  build()
 })
 
 onUnmounted(() => {
@@ -159,9 +173,9 @@ onUnmounted(() => {
 
 <style scoped>
 .chart-wrap {
-  background: #1a1a1a;
+  background: var(--surface-2);
   border-radius: 16px;
   padding: 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--line-2);
 }
 </style>
