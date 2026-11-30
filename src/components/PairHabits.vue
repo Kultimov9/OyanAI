@@ -216,7 +216,7 @@ onMounted(async () => {
     // Показываем поле с кодом и сам код в ошибке — чтобы сверить с базой.
     showJoin.value = true
     joinCode.value = code
-    joinError.value = `${res.error} (код: ${code})`
+    joinError.value = t('pairs.codeError', { error: res.error, code })
   }
 })
 

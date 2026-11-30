@@ -1,16 +1,18 @@
 import { ref } from 'vue'
+import { parseDay } from './lib/dates'
 
 // Локализация без внешних зависимостей: t() читает locale внутри рендера,
 // поэтому Vue сам отслеживает зависимость и перерисовывает текст при смене
 // языка — перезагрузка не нужна.
 //
-// Третий язык добавляется одним объектом в messages: ключи те же.
+// Языки — объекты в messages с одинаковыми ключами. Английский — третий:
+// пользователи не из Казахстана и не из России открывают приложение на нём.
 
-const STORAGE_KEY = 'oyan-lang'
-
+// Названия — на самих языках: так их узнают, на каком бы языке ни был экран.
 export const LOCALES = [
   { code: 'kk', label: 'Қазақша' },
   { code: 'ru', label: 'Русский' },
+  { code: 'en', label: 'English' },
 ]
 
 export const messages = {
@@ -62,6 +64,7 @@ export const messages = {
       deleteConfirm: 'Жою',
       deleting: 'Жойылуда…',
       deleteFailed: 'Аккаунтты жою мүмкін болмады.',
+      uploadFailed: 'Фотоны жүктеу мүмкін болмады',
     },
 
     home: {
@@ -82,7 +85,8 @@ export const messages = {
       pathBegins: 'Жолың басталды.',
       startNow: 'Дәл қазір бастау',
       doneToday: 'Бүгін орындалды',
-      dayShort: 'күн',
+      // Серия у выполненной привычки: «12 күн».
+      streakShort: '{n} күн',
       allHabits: 'Барлық әдеттер',
       compareLabel: '📅 Кешегімен салыстыру',
       yesterday: 'Кеше',
@@ -357,7 +361,7 @@ export const messages = {
         'Төмендегі іздеуге «Приложение» деп жазып, соны таңда.',
         '«Выбрать» түймесін басып, {app} белгіле. «Открыто» белгіленген болуы керек.',
         '«Немедленный запуск» таңда — әйтпесе iPhone әр жолы рұқсат сұрайды. «Далее» бас.',
-        'Төмендегі іздеуге «Oyan» деп жазып, «Анти-скролл: {app}» таңда. Әрекет экраны ашылса, оң жақ жоғарғы бұрыштағы ✓ бас.',
+        'Төмендегі іздеуге «Oyan» деп жазып, «{action}» таңда. Әрекет экраны ашылса, оң жақ жоғарғы бұрыштағы ✓ бас.',
       ],
       lastRun: 'Oyan әрекеті соңғы рет: {time} · {app} · {decision}',
       lastRunNever: 'Oyan әрекеті әлі іске қосылған жоқ. Баптаудан кейін {app} ашып көр — мұнда уақыт шығады.',
@@ -438,6 +442,8 @@ export const messages = {
       thisUser: 'Бұл қолданушы',
       removeDesc: 'сенің достар тізімнен жоғалады, сен де оның тізімінен. Ортақ әдеттер қалады: оларды бөлек жою керек. Кейін қайта қоса аласыңдар.',
       removing: 'Жойылуда…',
+      errNoId: 'Достық идентификаторы табылмады.',
+      errNoRights: 'Жою мүмкін болмады: базада бұл әрекетке рұқсат жоқ.',
     },
     friendProfile: {
       loading: 'Жүктелуде…',
@@ -486,12 +492,33 @@ export const messages = {
       statusYouDone: 'Сен жасадың. Досты күтудеміз',
       statusFriendDone: 'Досың жасады. Сенің кезегің',
       statusNone: 'Бүгін жасаған соң белгіле',
+      habitFallback: 'әдетті',
+      at: 'сағат {time}',
+      codeError: '{error} (код: {code})',
+      errNotFound: 'Код табылмады',
+      errOwn: 'Өз кодыңды қабылдай алмайсың',
+      errTaken: 'Бұл жұп бос емес',
+      errFunction: 'accept_invite функциясы табылмады. Supabase-тегі атауы мен параметрін тексер (code болуы керек).',
+      errWith: 'Қате: {msg}',
+      errGeneric: 'Қосылу мүмкін болмады. Кодты тексер.',
+      shareText: 'Oyan-дағы жұптық әдетке қосыл',
+    },
+    // Жергілікті хабарламалар: таңғы, кешкі, достың түрткісі және кешкі еске салу.
+    notify: {
+      morningTitle: 'Қайырлы таң 👋',
+      morningBody: 'Бір кішкентай іс күніңді өзгертеді. Дәл қазір баста.',
+      eveningTitle: 'Күнің қалай өтті? 💬',
+      eveningBody: 'Рефлексия жаз — 30 секунд қана алады.',
+      nudge: '{nick} «{habit}» әдетін дәл қазір жасауға шақырады',
+      timeFor: '«{habit}» үшін ең қолайлы уақыт. Кішкентай қадам жасайсың ба?',
+      timeForAny: 'Кішкентай қадамға ең қолайлы уақыт.',
     },
     toast: {
       nudgeTitle: '{nick} түрткі салып жатыр',
       nudgeSub: '«{habit}» әдетін дәл қазір жаса',
       start: 'Бастау',
       open: 'Ашу',
+      friendRequest: 'Жаңа достық сұрауы',
     },
     auth: {
       resetTitle: 'Құпия сөзді қалпына келтіру',
@@ -605,6 +632,7 @@ export const messages = {
       deleteConfirm: 'Удалить',
       deleting: 'Удаляем…',
       deleteFailed: 'Не удалось удалить аккаунт.',
+      uploadFailed: 'Не удалось загрузить фото',
     },
 
     home: {
@@ -625,7 +653,8 @@ export const messages = {
       pathBegins: 'Твой путь начинается.',
       startNow: 'Начать прямо сейчас',
       doneToday: 'Уже сделано сегодня',
-      dayShort: 'дн.',
+      // Серия у выполненной привычки: «12 дн.».
+      streakShort: '{n} дн.',
       allHabits: 'Все привычки',
       compareLabel: '📅 Сравнение со вчера',
       yesterday: 'Вчера',
@@ -880,7 +909,7 @@ export const messages = {
         'В поиске внизу набери «Приложение» и выбери его.',
         'Нажми «Выбрать» и отметь {app}. «Открыто» должно быть отмечено.',
         'Выбери «Немедленный запуск» — иначе iPhone будет каждый раз спрашивать разрешение. Нажми «Далее».',
-        'В поиске внизу набери «Oyan» и выбери «Анти-скролл: {app}». Если откроется экран с действием — нажми ✓ в правом верхнем углу.',
+        'В поиске внизу набери «Oyan» и выбери «{action}». Если откроется экран с действием — нажми ✓ в правом верхнем углу.',
       ],
       lastRun: 'Действие Oyan последний раз: {time} · {app} · {decision}',
       lastRunNever: 'Действие Oyan ещё не срабатывало. После настройки открой {app} — здесь появится время.',
@@ -961,6 +990,8 @@ export const messages = {
       thisUser: 'Этот пользователь',
       removeDesc: 'пропадёт из твоего списка друзей, а ты — из его. Общие привычки останутся: их нужно удалять отдельно. Позже сможешь добавить друг друга снова.',
       removing: 'Удаляем…',
+      errNoId: 'Не найден идентификатор дружбы.',
+      errNoRights: 'Не удалось удалить: нет прав на это действие в базе.',
     },
     friendProfile: {
       loading: 'Загружаем…',
@@ -1009,12 +1040,34 @@ export const messages = {
       statusYouDone: 'Ты сделал. Ждём друга',
       statusFriendDone: 'Друг сделал. Твой ход',
       statusNone: 'Отметься, когда сделаешь сегодня',
+      habitFallback: 'привычку',
+      at: 'в {time}',
+      codeError: '{error} (код: {code})',
+      errNotFound: 'Код не найден',
+      errOwn: 'Нельзя принять собственный код',
+      errTaken: 'Эта пара уже занята',
+      errFunction: 'Функция accept_invite не найдена. Проверь имя и параметр (должен быть code) в Supabase.',
+      errWith: 'Ошибка: {msg}',
+      errGeneric: 'Не удалось присоединиться. Проверь код.',
+      shareText: 'Присоединяйся к парной привычке в Oyan',
+    },
+    // Локальные уведомления: утреннее, вечернее, подталкивание друга и
+    // вечернее напоминание о привычке.
+    notify: {
+      morningTitle: 'Доброе утро 👋',
+      morningBody: 'Одно маленькое дело изменит твой день. Начни прямо сейчас.',
+      eveningTitle: 'Как прошёл день? 💬',
+      eveningBody: 'Запиши рефлексию — это займёт 30 секунд.',
+      nudge: '{nick} зовёт сделать «{habit}» прямо сейчас',
+      timeFor: 'Самое время для «{habit}». Сделаешь маленький шаг?',
+      timeForAny: 'Самое время для маленького шага.',
     },
     toast: {
       nudgeTitle: '{nick} подталкивает',
       nudgeSub: 'Сделай «{habit}» прямо сейчас',
       start: 'Начать',
       open: 'Открыть',
+      friendRequest: 'Новый запрос в друзья',
     },
     auth: {
       resetTitle: 'Восстановление пароля',
@@ -1079,84 +1132,673 @@ export const messages = {
       more: 'больше',
     },
   },
-}
+  // Английский. Тон тот же, что в русском: тепло, коротко, без давления.
+  // Формы множественного числа — две: [1, остальные].
+  en: {
+    nav: {
+      home: 'Home',
+      tasks: 'Tasks',
+      habits: 'Habits',
+      ai: 'AI',
+      reflection: 'Reflection',
+    },
+    common: {
+      back: '← Back',
+      save: 'Save',
+      saved: 'Saved',
+      cancel: 'Cancel',
+      delete: 'Delete',
+      offline: 'No internet connection',
+      online: 'Back online',
+    },
+    profile: {
+      title: 'Profile',
+      changePhoto: 'Change photo',
+      nickname: 'Nickname',
+      nicknamePlaceholder: 'nickname',
+      nicknameHint: '3–20 characters: Latin letters, digits, _',
+      nicknameTaken: 'That nickname is taken',
+      saveFailed: 'Couldn’t save',
+      language: 'Language',
+      theme: 'Theme',
+      themes: { dark: 'Dark', light: 'Light', system: 'System' },
+      themeSystemHint: 'Follows your iPhone setting',
+      blocked: 'Blocked users',
+      friends: 'Friends',
+      logout: 'Log out',
+      aiData: 'AI data',
+      antiscroll: 'Anti-scroll',
+      weeks: 'My weeks',
+      aiAllowed: 'Allowed',
+      aiDenied: 'Not allowed',
+      aiRevoke: 'Revoke',
+      aiRevokeDesc:
+        'If you revoke permission, the AI coach and smart reminders will stop working. Your morning and evening reminders will stay.',
+      deleteAccount: 'Delete account',
+      deleteTitle: 'Delete your account?',
+      deleteDesc:
+        'All your habits, tasks, goals, reflections, friendships and shared habits will be deleted forever.',
+      deleteWarn: 'This can’t be undone.',
+      deleteConfirm: 'Delete',
+      deleting: 'Deleting…',
+      deleteFailed: 'Couldn’t delete your account.',
+      uploadFailed: 'Couldn’t upload the photo',
+    },
 
-// По умолчанию русский — язык устройства намеренно не учитываем, чтобы у всех
-// был предсказуемый старт. Казахский включается вручную в профиле.
-const DEFAULT_LOCALE = 'ru'
-
-function detect() {
-  let saved = null
-  try {
-    saved = localStorage.getItem(STORAGE_KEY)
-  } catch {
-    // приватный режим — останемся на языке по умолчанию
-  }
-  return saved && messages[saved] ? saved : DEFAULT_LOCALE
-}
-
-// Экран согласия на передачу данных в AI — единственное место, где нужен
-// английский. Это юридическое раскрытие, и читает его не только владелец
-// телефона: проверяющий из App Review работает на англоязычном устройстве и
-// русский текст как раскрытие данных не опознаёт. Остальной интерфейс
-// остаётся на русском и казахском.
-const CONSENT_EN = {
-  aiConsent: {
-    title: 'The AI coach is powered by Claude',
-    lead: 'To give you personal advice, the app sends part of your data to Anthropic (Claude), a third-party AI service located in the USA.',
-    sentLabel: 'What is sent',
-    sentItems: [
-      'Habit names and completion records',
-      'The text of your tasks and goals',
-      'The text of your reflections and your mood',
-    ],
-    notSentLabel: 'What is never sent',
-    notSentItems: ['Email and password', 'Account identifier', 'Avatar and data about your friends'],
-    note: 'This data is used only to generate a response and is not used to train models. You can withdraw this permission at any time in your profile.',
-    policy: 'Privacy policy',
-    allow: 'Allow and continue',
-    later: 'Not now',
-    saving: 'Saving…',
-    failed: 'Could not save.',
+    home: {
+      greetMorning: 'Good morning',
+      greetDay: 'Good afternoon',
+      greetEvening: 'Good evening',
+      addFirstHabit: 'Add your first habit',
+      startMinutes: 'Start for {n} {word} →',
+      minuteWord: ['minute', 'minutes'],
+      notNow: 'Not now',
+      remindEvening: 'Not now — remind me tonight',
+      caseWord: ['thing', 'things'],
+      todayLeft: '{n} {word} for today.',
+      startSmall: 'Start small.',
+      allDone: 'All done! 🎉',
+      wellDone: 'Nice work.',
+      welcome: 'Welcome.',
+      pathBegins: 'Your journey starts here.',
+      startNow: 'Start right now',
+      doneToday: 'Done today',
+      // Серия у выполненной привычки: «12d».
+      streakShort: '{n}d',
+      allHabits: 'All habits',
+      compareLabel: '📅 Compared to yesterday',
+      yesterday: 'Yesterday',
+      today: 'Today',
+      challengeLabel: '⚡ Challenge yourself',
+      challengeText: 'A week ago you completed {done} of {total} habits. Can you do it again?',
+      challengeSub: 'Today: {done} of {total}',
+      yesterdayNone: 'You didn’t complete any habits yesterday — today is the perfect day to start! 💪',
+      yesterdayBetter: 'Already better than yesterday! Yesterday was {done} of {total} 🔥',
+      yesterdaySame: 'Keeping pace with yesterday ({done} of {total}) ✅',
+      yesterdayWorse: 'Yesterday you did {done} of {total} — can you beat that today?',
+      aiPlaceholder: 'Where shall we start today? Even 5 minutes is a step.',
+      aiPlaceholderNoHabits: 'Where shall we start? Even one small step matters.',
+      profileFallback: 'Profile',
+      remindAt: 'Okay, I’ll remind you at {time}.',
+      antiscrollBadge: 'Anti-scroll',
+      antiscrollTitle: 'A quick task instead of the feed',
+      antiscrollText:
+        'Open Instagram and Oyan will suggest something you can do right now. Takes a minute to turn on.',
+      antiscrollCta: 'Turn on',
+    },
+    habits: {
+      title: 'Habits',
+      tabHabits: 'Habits',
+      tabProgress: 'Progress',
+      todayLeft: 'Still to do today',
+      doneToday: 'Done today',
+      minutes: 'min',
+      streakDays: '🔥 {n}-day streak',
+      visiblePublic: 'Visible to friends',
+      visiblePrivate: 'Only visible to you',
+      addHabit: 'Add a habit',
+      namePlaceholder: 'Name',
+      minutesLabel: 'Minutes: {n}',
+      pairHabit: 'Shared habit (with a friend)',
+      fromFriends: 'From friends',
+      byCode: 'By code',
+      friend: 'Friend',
+      noFriends: 'No friends yet.',
+      findFriends: 'Find them in Friends',
+      add: 'Add',
+      createByCode: 'Create and invite by code',
+      inviteFriend: 'Invite a friend',
+      inviteSent: 'Invite sent 👍',
+      notifications: 'Notifications',
+      morningReminder: '🌅 Morning reminder',
+      eveningReminder: '🌙 Evening reminder',
+      chart14: '14-day chart',
+      deleteTitle: 'Delete habit?',
+      deleteDesc: '“{name}” and all its progress will be deleted.',
+      visibilityHintTitle: 'Visible to friends',
+      visibilityHintDesc:
+        'Your friends will see this habit and your progress on it. Your other habits, tasks, goals and reflections stay private.',
+      gotIt: 'Got it',
+      whereLabel: 'Where I do it',
+      whereAnywhere: 'Anywhere',
+      whereHome: 'At home',
+      contextHintTitle: 'Mark the habits you only do at home',
+      contextHintText:
+        'Tap the little house on a card. Anti-scroll will only suggest things you can do anywhere.',
+      pairCreated: 'Shared habit created',
+      pairCreatedDesc:
+        'Send your friend the link. Once they accept, you’ll see each other’s progress every day.',
+      copyCode: 'Copy code',
+      share: 'Share',
+      copied: 'Copied to clipboard',
+    },
+    tasks: {
+      tabTasks: 'Tasks',
+      tabGoals: 'Goals',
+      title: 'Today’s tasks',
+      subtitle: '{done} of {total} done',
+      addPlaceholder: 'Add a task...',
+      left: 'To do',
+      done: 'Done',
+      emptyTitle: 'A clean slate',
+      emptyText: 'Add your first task — even one small thing is progress',
+      allDone: '🎉 All tasks done!',
+      goalsTitle: 'Upcoming goals',
+      goalsSubtitle: '{done} of {total} achieved',
+      goalPlaceholder: 'Goal name...',
+      deadline: 'Deadline',
+      emptyGoals: 'Add your first goal',
+      addStep: 'Add a step...',
+      goalDone: 'done!',
+      overdue: 'overdue by {n}d',
+      dueToday: 'today!',
+      dueTomorrow: 'tomorrow',
+      dueIn: 'in {n}d',
+      dateLabel: 'Task date',
+      today: 'Today',
+      tomorrow: 'Tomorrow',
+      sheetTitle: 'When?',
+      pickDate: 'Pick a date',
+      remind: 'Remind me',
+      remindPast: 'That time has already passed today — there won’t be a reminder',
+      apply: 'Done',
+      planned: 'Planned',
+      since: 'since {date}',
+      remindTitle: 'Today’s the day for this 📌',
+      remindTitleMany: '{n} {word} for today 📌',
+      taskWord: ['thing', 'things'],
+      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      monthsLong: [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ],
+      weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    },
+    reflection: {
+      title: 'How was your day?',
+      subtitle: 'Takes 30 seconds',
+      mood: 'Mood',
+      obstaclesLabel: 'What got in the way today?',
+      obstacles: ['No energy', 'Distracted by my phone', 'No time', 'Forgot', 'Not in the mood'],
+      noteLabel: 'Note (optional)',
+      notePlaceholder: 'Anything about today...',
+      doneToday: 'done today',
+      bestStreak: 'best streak',
+      daysInApp: 'days in the app',
+      savedBanner: 'Reflection saved',
+      savedBtn: 'Saved ✓',
+      history: 'History',
+    },
+    ai: {
+      title: 'AI coach',
+      subtitle: 'Knows your habits and tasks',
+      empty: 'Hi! I know your habits and tasks. Ask me anything!',
+      typing: 'thinking...',
+      inputPlaceholder: 'Type a message...',
+      error: 'Something went wrong. Check your internet connection.',
+      limit: 'You’ve reached today’s message limit. Come back tomorrow.',
+      suggestionsFirst: [
+        'How am I doing today?',
+        'What should I do right now?',
+        'What tasks are left from yesterday?',
+        'How do I stop procrastinating?',
+      ],
+      suggestionsMore: ['What else should I do?', 'Motivate me', 'How are my goals going?', 'What’s the priority right now?'],
+    },
+    moderation: {
+      actions: 'Actions',
+      block: 'Block',
+      unblock: 'Unblock',
+      report: 'Report',
+      blockTitle: 'Block {nick}?',
+      blockDesc: 'You’ll stop seeing each other, and your shared habits will end.',
+      blocking: 'Blocking…',
+      blockFailed: 'Couldn’t block.',
+      reportTitle: 'Report',
+      reportReason: 'Reason',
+      reasonSpam: 'Spam',
+      reasonAbuse: 'Harassment',
+      reasonContent: 'Inappropriate content',
+      reasonOther: 'Other',
+      detailsLabel: 'Details (optional)',
+      detailsPlaceholder: 'Briefly describe what happened',
+      send: 'Send',
+      sending: 'Sending…',
+      reportThanks: 'Thanks, we’ll review your report',
+      reportFailed: 'Couldn’t send the report.',
+      blockedTitle: 'Blocked',
+      blockedEmpty: 'No blocked users',
+      blockedHint: 'Unblocking doesn’t restore the friendship — you’ll need to add each other again.',
+      gotIt: 'Got it',
+      noNick: 'No nickname',
+    },
+    // Экран перехвата.
+    wake: {
+      opened: 'You opened {app}',
+      openedUnknown: 'You opened a distracting app',
+      offers: [
+        'Instead of the feed — {n} {word} of “{habit}”?',
+        'Maybe “{habit}” first? Just {n} {word}.',
+        '“{habit}” — {n} {word}. The feed can wait.',
+        'The feed isn’t going anywhere. “{habit}”: {n} {word}?',
+        '“{habit}” first. It’s {n} {word}, no more.',
+      ],
+      offersLong: [
+        'Start “{habit}” — even just {n} {word}.',
+        'Maybe start “{habit}”? {n} {word} is enough.',
+        '“{habit}”: start with {n} {word}, then see how it goes.',
+        'The feed can wait. Start “{habit}” — the first {n} {word}.',
+        'Instead of the feed — start “{habit}”? At least {n} {word}.',
+      ],
+      minuteWord: ['minute', 'minutes'],
+      taskOffer: 'Check off one task: “{task}”',
+      reflectionOffer: 'A 30-second reflection',
+      pickTaskOffer: 'Pick one task to start with',
+      toTasks: 'Go to tasks',
+      toReflection: 'Write a reflection',
+      start: 'Start {n} min',
+      openAnyway: 'Open {app} anyway',
+      snooze: 'Don’t interrupt for 1 hour',
+      goHome: 'Go to Home',
+      loopTitle: 'Looks like it’s stuck in a loop',
+      loopText:
+        'The Shortcuts automation opens Oyan again every time you go back to {app}. To break the loop, turn it off in Shortcuts.',
+      openShortcuts: 'Open Shortcuts',
+      openFailed: 'Couldn’t open {app}. Check that it’s installed.',
+    },
+    week: {
+      title: 'Weekly recap',
+      cardTitle: 'My week',
+      cardTagline: 'the app against doomscrolling',
+      // Подписи под цифрами на карточке: формы для 1 и остальных.
+      stats: {
+        wanted: ['time I reached for the feed', 'times I reached for the feed'],
+        chose: ['time I chose doing over scrolling', 'times I chose doing over scrolling'],
+        minutes: ['minute of doing instead of scrolling', 'minutes of doing instead of scrolling'],
+        habitsDone: ['habit completed', 'habits completed'],
+        streak: ['day — best streak', 'days — best streak'],
+        activeDays: ['active day out of 7', 'active days out of 7'],
+      },
+      completionsShort: ['completion', 'completions'],
+      showHabits: 'Show habits',
+      showHabitsHint: 'Habit names will appear on the card.',
+      share: 'Share to Stories',
+      save: 'Save image',
+      saved: 'Saved to Photos',
+      saveFailed: 'Couldn’t save. Check access to Photos.',
+      shareFailed: 'Couldn’t open the share menu.',
+      copyLink: 'Copy link to Oyan',
+      linkCopied: 'Link copied',
+      linkHint: 'You can add it to your story with the Link sticker.',
+      weakTitle: 'A quiet week',
+      weakText: 'It happens to everyone. A new week starts with one small step — five minutes is enough.',
+      weakCta: 'Take a step today',
+      history: 'My weeks',
+      historyQuiet: 'quiet week',
+      next: 'This week’s recap will be ready on Sunday at 7 PM.',
+    },
+    antiscroll: {
+      title: 'Anti-scroll',
+      intro:
+        'When you open an app you’ve picked, Oyan shows a notification with a quick thing you can do right now: a habit marked “Anywhere”, or if there isn’t one, a task or a reflection. Tap it to jump straight in. Not feeling it? Just keep scrolling.',
+      notifyHint:
+        'Notifications for Oyan are off — so instead of a banner, Oyan will open by itself.',
+      notifyAllow: 'Allow notifications',
+      privacy:
+        'Oyan can’t see what you do in other apps: your iPhone simply opens it with a link through Shortcuts.',
+      appsLabel: 'Apps to intercept',
+      setupLabel: 'Setup for {app}',
+      // Названия кнопок — как в английских «Командах» (Shortcuts).
+      steps: [
+        'Open Shortcuts → tap the Automation tab at the bottom.',
+        'Tap “+” in the top-right corner.',
+        'In the search field at the bottom, type “App” and select it.',
+        'Tap “Choose” and select {app}. Make sure “Is Opened” is checked.',
+        'Select “Run Immediately” — otherwise your iPhone will ask for permission every time. Tap “Next”.',
+        'In the search field at the bottom, type “Oyan” and choose “{action}”. If an action screen opens, tap ✓ in the top-right corner.',
+      ],
+      lastRun: 'Oyan’s action last ran: {time} · {app} · {decision}',
+      lastRunNever: 'Oyan’s action hasn’t run yet. After setting it up, open {app} — the time will show up here.',
+      decisions: {
+        open: 'interception shown',
+        pass: 'pass active, Oyan didn’t open',
+        declined: 'iPhone didn’t let Oyan open',
+        notified: 'notification shown',
+        cooldown: 'a notification was already shown in the last 10 minutes',
+        done: 'all habits done — no notification',
+      },
+      fallbackTitle: 'If Oyan isn’t in the list',
+      fallbackText:
+        'Oyan’s own action works on iOS 26 and later. If your iPhone can’t find “Oyan”, open Oyan once and try again. On older iOS, use the link method:',
+      fallbackSteps: [
+        'At step 6, tap “Create New Shortcut”.',
+        'In “Search Actions”, type “Open URLs” and select it.',
+        'Tap the URL field and paste the link below.',
+        'Tap ✓ in the top-right corner.',
+      ],
+      copy: 'Copy link',
+      copied: 'Copied',
+      openShortcuts: 'Open Shortcuts',
+      test: 'Test',
+      testHint: 'Shows the screen you’ll see when you open {app}.',
+      noApps: 'Select at least one app to see the instructions.',
+      quick: {
+        title: 'Turn on anti-scroll',
+        step1: 'Allow notifications',
+        step1Text: 'Oyan uses them to suggest something to do when you open your feed.',
+        allow: 'Allow',
+        step2: 'Add an automation in Shortcuts',
+        step2Text: 'iPhone only lets you create it by hand — once, in about a minute.',
+        after: 'Then open {app} — you’ll get a notification from Oyan, and a “Done” check will appear here.',
+        more: 'Other apps and detailed instructions',
+        doneTitle: 'Done — anti-scroll is on',
+        doneText: 'Now when you open {app}, Oyan will suggest a quick task.',
+        doneBtn: 'Great',
+      },
+    },
+    // Юридическое раскрытие для App Review: текст согласован, менять осторожно.
+    aiConsent: {
+      title: 'The AI coach is powered by Claude',
+      lead: 'To give you personal advice, the app sends part of your data to Anthropic (Claude), a third-party AI service located in the USA.',
+      sentLabel: 'What is sent',
+      sentItems: [
+        'Habit names and completion records',
+        'The text of your tasks and goals',
+        'The text of your reflections and your mood',
+      ],
+      notSentLabel: 'What is never sent',
+      notSentItems: ['Email and password', 'Account identifier', 'Avatar and data about your friends'],
+      note: 'This data is used only to generate a response and is not used to train models. You can withdraw this permission at any time in your profile.',
+      policy: 'Privacy policy',
+      allow: 'Allow and continue',
+      later: 'Not now',
+      saving: 'Saving…',
+      failed: 'Could not save.',
+    },
+    friends: {
+      title: 'Friends',
+      requests: 'Requests',
+      noNick: 'No nickname',
+      accept: 'Accept',
+      decline: 'Decline',
+      myFriends: 'My friends',
+      createShared: 'Create a shared habit',
+      removeFriend: 'Remove friend',
+      emptyFriends:
+        'No friends yet — find someone by nickname below or send a friend a habit invite code.',
+      searchLabel: 'Find by nickname or email',
+      searchPlaceholder: 'Nickname or email',
+      noNickYet: 'no nickname yet',
+      notFound: 'No one found for “{q}”',
+      emailHint: 'If your friend hasn’t set a nickname yet, search by their full email address.',
+      addFriend: 'Add',
+      requestSent: 'Request sent',
+      alreadyFriends: 'Already friends',
+      removeTitle: 'Remove friend?',
+      thisUser: 'This user',
+      removeDesc:
+        'will disappear from your friends list, and you from theirs. Shared habits stay — you’ll need to delete them separately. You can add each other again later.',
+      removing: 'Removing…',
+      errNoId: 'Friendship ID not found.',
+      errNoRights: 'Couldn’t remove: no permission for this action in the database.',
+    },
+    friendProfile: {
+      loading: 'Loading…',
+      retry: 'Retry',
+      loadFailed: 'Couldn’t load the profile.',
+      onlyFriends: 'This profile is only visible to friends.',
+      blocked: 'Profile unavailable.',
+      joined: 'Member since {date}',
+      totalCompletions: 'total completions',
+      bestStreak: 'best streak',
+      activeDays30: 'active days out of 30',
+      activity30: 'Activity over 30 days',
+      sharedHabits: 'Shared habits',
+      habits: 'Habits',
+      you: 'You',
+      friend: 'Friend',
+      emptyHabits: '{nick} hasn’t shared any habits yet',
+      inviteTogether: 'Invite to do it together',
+      months: [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ],
+    },
+    pairs: {
+      title: 'Shared habits',
+      inviteText: '{nick} invites you to do “{habit}” together',
+      accept: 'Accept',
+      decline: 'Decline',
+      dayWord: ['day', 'days'],
+      streakTogether: '🔥 {n} {word} together',
+      finish: 'End',
+      you: 'You',
+      markDone: 'Mark as done',
+      me: 'Me',
+      nudge: 'Nudge 👊',
+      alreadyNudged: 'nudged',
+      remove: 'Remove',
+      share: 'Share',
+      endTitle: 'End shared habit?',
+      endDesc: '“{habit}” will end for both of you. You won’t be able to continue it.',
+      end: 'End',
+      haveCode: 'I have a code from a friend',
+      codePlaceholder: 'Friend’s code',
+      joined: 'Done — you’re paired up',
+      statusEnded: 'Pair ended',
+      statusPending: 'waiting for your friend',
+      statusBothToday: 'You both did it today',
+      statusStreak: '{n} {word} in a row together',
+      statusYouDone: 'You did it. Waiting for your friend',
+      statusFriendDone: 'Your friend did it. Your turn',
+      statusNone: 'Check in once you’ve done it today',
+      habitFallback: 'a habit',
+      at: 'at {time}',
+      codeError: '{error} (code: {code})',
+      errNotFound: 'Code not found',
+      errOwn: 'You can’t accept your own code',
+      errTaken: 'This pair is already taken',
+      errFunction: 'The accept_invite function wasn’t found. Check its name and parameter (should be code) in Supabase.',
+      errWith: 'Error: {msg}',
+      errGeneric: 'Couldn’t join. Check the code.',
+      shareText: 'Join my shared habit in Oyan',
+    },
+    // Локальные уведомления: утреннее, вечернее, подталкивание друга и
+    // вечернее напоминание о привычке.
+    notify: {
+      morningTitle: 'Good morning 👋',
+      morningBody: 'One small step can change your day. Start now.',
+      eveningTitle: 'How was your day? 💬',
+      eveningBody: 'Jot down a quick reflection — it takes 30 seconds.',
+      nudge: '{nick} is nudging you to do “{habit}” right now',
+      timeFor: 'Perfect time for “{habit}”. Up for a small step?',
+      timeForAny: 'Perfect time for a small step.',
+    },
+    toast: {
+      nudgeTitle: '{nick} is nudging you',
+      nudgeSub: 'Do “{habit}” right now',
+      start: 'Start',
+      open: 'Open',
+      friendRequest: 'New friend request',
+    },
+    auth: {
+      resetTitle: 'Reset password',
+      loginTitle: 'Log in to your account',
+      signupTitle: 'Create an account',
+      passwordPlaceholder: 'Password',
+      forgot: 'Forgot password?',
+      sending: 'Sending...',
+      sendLink: 'Send link',
+      loading: 'Loading...',
+      login: 'Log in',
+      signup: 'Sign up',
+      backToLogin: 'Back to log in',
+      noAccount: 'No account? Create one',
+      haveAccount: 'Already have an account? Log in',
+      needEmail: 'Enter your email',
+      needBoth: 'Enter your email and password',
+      resetSent: 'We’ve sent a password reset link to {email}. Check your inbox.',
+      alreadyRegistered: 'This email is already registered. Try logging in.',
+      confirmSent: 'We’ve sent an email to {email}. Confirm your address with the link, then log in.',
+      generic: 'Something went wrong',
+    },
+    onboarding: {
+      title1: 'Start small',
+      desc1: 'You don’t have to change everything at once. One small action a day — and in a month you won’t recognize yourself.',
+      next: 'Next',
+      title2: 'Zero barrier',
+      desc2: 'Tap one button and you’ve already started. You can stop after a minute. What matters is starting.',
+      title3: 'Pick your habits',
+      desc3: 'Choose where to start. You can add your own later.',
+      minutes: 'min',
+      pickAtLeastOne: 'Pick at least one habit',
+      start: 'Start →',
+      skip: 'Skip — I’ll set it up later',
+      presets: ['Run', 'Drink water', 'Daily note', 'Meditation', 'Reading', 'Morning exercise', 'Walk', 'Sleep schedule'],
+    },
+    timer: {
+      hint: 'Just start — you can stop anytime',
+      start: 'Start',
+      pause: 'Pause',
+      resume: 'Resume',
+      postpone: 'Snooze 10 min',
+      skipToday: 'Skip today',
+      shortDone: '{n} min done — habit counted',
+      continueTo: 'Keep going to {n} min',
+      enough: 'That’s enough for today',
+    },
+    progress: {
+      title: 'Progress',
+      totalDone: 'total completed',
+      bestStreak: 'best streak',
+      activeDays: 'active days',
+      habitsCount: 'habits',
+      last7: 'Activity over 7 days',
+      byHabit: 'By habit',
+      daysDone: 'days completed',
+      weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      chartLabel: 'Habits',
+      heatmapLabel: 'Activity over the last 30 days',
+      less: 'less',
+      more: 'more',
+    },
   },
 }
 
-// Язык экрана согласия определяется системой устройства, а не выбором внутри
-// приложения: важно, на каком языке читает тот, кто держит телефон в руках.
-function consentLang() {
-  let sys = ''
+// ── Какой язык показать ──
+//
+// 1. Выбранный вручную (в профиле или на экране входа) — всегда.
+// 2. Иначе — что решено автоматически (AUTO_KEY):
+//    'device' — следуем языку телефона при каждом запуске: сменят язык
+//      телефона или язык Oyan в настройках iOS — интерфейс сменится тоже;
+//    код языка — закреплённый язык: русский у тех, кто пользовался
+//      приложением до английской версии (видел русский — им его и оставляем,
+//      а не переключаем после обновления), или язык из профиля.
+// 3. Решения ещё нет (первый запуск) — принимаем его здесь.
+// После входа язык сверяется с профилем — см. syncProfileLocale.
+
+const MANUAL_KEY = 'oyan-lang'
+const AUTO_KEY = 'oyan-lang-auto'
+const FOLLOW_DEVICE = 'device'
+// Для какого аккаунта язык уже сверяли с профилем на этом устройстве.
+const SYNCED_KEY = 'oyan-lang-synced'
+// Под этим ключом pinia-plugin-persistedstate хранит стор привычек: есть
+// ключ — приложением на этом устройстве уже пользовались.
+const STORE_KEY = 'habits'
+
+function read(key) {
   try {
-    sys = (navigator.language || '').toLowerCase()
+    return localStorage.getItem(key)
   } catch {
-    // нет доступа к navigator — остаёмся на языке приложения
+    // приватный режим — хранилища нет
+    return null
   }
-  // Язык не определился — остаёмся на языке приложения: показать англичанину
-  // русский текст не страшно, а наоборот — заметный регресс для своих.
-  if (!sys) return locale.value
-  return sys.startsWith('ru') || sys.startsWith('kk') ? locale.value : 'en'
 }
 
-// Тот же t(), но со словарём экрана согласия.
-export function tConsent(path, params) {
-  const dict = consentLang() === 'en' ? CONSENT_EN : messages[locale.value] || messages.ru
-  const val = path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), dict)
-  if (val === undefined) return path
-  if (!params) return val
-  return String(val).replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m))
+function write(key, value) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // не запомним — не страшно, при следующем запуске определим заново
+  }
 }
 
-// Название текущего языка для строки в профиле.
-// Язык ответа модели для AI-промптов. Сама инструкция остаётся на русском:
-// промпты написаны по-русски, и так модели однозначнее, чем при смешении языков.
-export function promptLang() {
-  return locale.value === 'kk' ? 'на казахском языке (қазақ тілінде)' : 'по-русски'
+// Язык телефона → язык приложения. Казахский и русский — как есть. Там, где
+// по-русски обычно понимают лучше, чем по-английски (Беларусь, Центральная
+// Азия), — русский. Остальным — английский: человек из США не должен открыть
+// приложение и увидеть его на русском.
+const RU_FRIENDLY = ['ru', 'be', 'ky', 'tg', 'uz', 'tk']
+
+export function deviceLocale() {
+  let tag = ''
+  try {
+    tag = String(navigator.languages?.[0] || navigator.language || '')
+  } catch {
+    // нет navigator — считаем, что язык неизвестен
+  }
+  const lang = tag.toLowerCase().split(/[-_]/)[0]
+  if (lang === 'kk') return 'kk'
+  if (RU_FRIENDLY.includes(lang)) return 'ru'
+  return 'en'
 }
 
-export function localeLabel() {
-  return LOCALES.find((l) => l.code === locale.value)?.label || ''
+function detect() {
+  const manual = read(MANUAL_KEY)
+  if (manual && messages[manual]) return manual
+  const auto = read(AUTO_KEY)
+  if (auto === FOLLOW_DEVICE) return deviceLocale()
+  if (auto && messages[auto]) return auto
+  if (read(STORE_KEY) !== null) {
+    write(AUTO_KEY, 'ru')
+    return 'ru'
+  }
+  write(AUTO_KEY, FOLLOW_DEVICE)
+  return deviceLocale()
 }
 
 export const locale = ref(detect())
+
+// Язык документа — для экранного диктора и переносов слов.
+export function applyDocumentLang() {
+  document.documentElement.lang = locale.value
+}
+
+// Язык ответа модели для AI-промптов. Сама инструкция остаётся на русском:
+// промпты написаны по-русски, и так модели однозначнее, чем при смешении языков.
+const PROMPT_LANG = {
+  ru: 'по-русски',
+  kk: 'на казахском языке (қазақ тілінде)',
+  en: 'на английском языке (in English)',
+}
+
+export function promptLang() {
+  return PROMPT_LANG[locale.value] || PROMPT_LANG.ru
+}
+
+// Название текущего языка для строки в профиле.
+export function localeLabel() {
+  return LOCALES.find((l) => l.code === locale.value)?.label || ''
+}
 
 // Достаём значение по пути вида 'profile.title'. Если ключа нет — возвращаем
 // сам путь, чтобы пропажа строки была заметна, а не превращалась в пустоту.
@@ -1169,13 +1811,15 @@ export function t(path, params) {
   return String(val).replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m))
 }
 
-// Множественное число. В русском три формы (дело / дела / дел), в казахском
-// существительное после числительного не изменяется — поэтому язык сам решает,
-// сколько форм брать, а вызывающий код об этом не знает.
+// Множественное число. В русском три формы (дело / дела / дел), в английском
+// две (thing / things), в казахском существительное после числительного не
+// изменяется — язык сам решает, сколько форм брать, вызывающий код об этом
+// не знает.
 export function plural(n, path) {
   const forms = t(path)
   if (!Array.isArray(forms)) return forms
   if (forms.length === 1) return forms[0]
+  if (forms.length === 2) return Math.abs(n) === 1 ? forms[0] : forms[1]
   const abs = Math.abs(n) % 100
   const last = abs % 10
   if (abs > 10 && abs < 20) return forms[2]
@@ -1184,46 +1828,92 @@ export function plural(n, path) {
   return forms[2]
 }
 
-// Язык, пришедший из профиля (нужен, чтобы серверные пуши и AI отвечали на том
-// же языке). Применяется, только если пользователь не выбирал язык на этом
-// устройстве вручную.
-export function applyProfileLocale(lang) {
-  if (!lang || !messages[lang]) return
-  let chosen = null
-  try {
-    chosen = localStorage.getItem(STORAGE_KEY)
-  } catch {
-    // нет доступа к хранилищу — доверяем профилю
-  }
-  if (!chosen) locale.value = lang
+// ── Даты ──
+// Английский и русский формат даёт Intl. Казахский собираем сами: данных kk-KZ
+// в Intl может не быть, и тогда вместо «5 қаз» выходит «M10 5».
+const INTL = { en: 'en-US', ru: 'ru-RU', kk: 'kk-KZ' }
+
+export function intlLocale() {
+  return INTL[locale.value] || INTL.ru
 }
 
-export function setLocale(code) {
-  if (!messages[code] || code === locale.value) return
-  locale.value = code
-  try {
-    localStorage.setItem(STORAGE_KEY, code)
-  } catch {
-    // не критично: язык не запомнится между запусками
+// «пн, 5 окт» / «Mon, Oct 5» / «дс, 5 қаз».
+//   date    — Date или день строкой YYYY-MM-DD (берётся по местному времени);
+//   weekday — добавить день недели;
+//   month   — 'short' | 'long' или null, если нужен только день недели.
+export function formatDay(date, { weekday = false, month = 'short' } = {}) {
+  const d = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? parseDay(date) : new Date(date)
+  if (locale.value === 'kk') {
+    const months = t(month === 'long' ? 'tasks.monthsLong' : 'tasks.monthsShort')
+    const day = month ? `${d.getDate()} ${months[d.getMonth()]}` : ''
+    const wd = weekday ? t('tasks.weekdaysShort')[d.getDay()] : ''
+    return [wd, day].filter(Boolean).join(', ')
   }
-  document.documentElement.lang = code
+  return d
+    .toLocaleDateString(intlLocale(), {
+      ...(weekday ? { weekday: 'short' } : {}),
+      ...(month ? { day: 'numeric', month } : {}),
+    })
+    .replace(/\.$/, '')
+}
 
-  // Сохраняем в профиль, чтобы серверные пуши приходили на этом же языке.
-  // Fire-and-forget: смена языка в интерфейсе не должна ждать сеть.
+// ── Язык в профиле ──
+// На языке из профиля сервер пишет пуши, поэтому профиль держим в одном языке
+// с интерфейсом. Fire-and-forget: интерфейс не ждёт сеть. Пока в базе не
+// разрешён 'en' (supabase/profile_lang.sql), запись английского не пройдёт —
+// пуши останутся на русском, а приложение работает как обычно.
+function saveProfileLang(code) {
   ;(async () => {
     try {
-      const [{ supabase }, { logEvent }] = await Promise.all([
-        import('./lib/supabase'),
-        import('./composables/useAnalytics'),
-      ])
-      logEvent('language_changed', { lang: code })
+      const { supabase } = await import('./lib/supabase')
       const {
         data: { user },
       } = await supabase.auth.getUser()
       if (!user) return
-      await supabase.from('profiles').upsert({ id: user.id, lang: code })
+      const { error } = await supabase.from('profiles').upsert({ id: user.id, lang: code })
+      if (error) console.log('save lang error:', error.message)
     } catch (e) {
       console.log('save lang error:', e)
     }
   })()
+}
+
+// Профиль загружен — сверяем язык.
+// При первом входе на этом устройстве язык из профиля (kk или en — выбранный
+// раньше, например на старом телефоне) важнее определённого по телефону, если
+// здесь ничего не выбирали вручную. Дальше главный — язык этого устройства, а
+// профиль только догоняет его: в профиль язык пишем и сами, поэтому позже он
+// уже не говорит о выборе человека.
+// 'ru' в профиле — значение колонки по умолчанию: его получает каждый новый
+// аккаунт, поэтому язык телефона он не перебивает (иначе человек из США после
+// регистрации увидел бы русский).
+export function syncProfileLocale(profileLang, userId) {
+  const firstOnDevice = read(SYNCED_KEY) !== userId
+  if (userId) write(SYNCED_KEY, userId)
+  const fromProfile =
+    firstOnDevice &&
+    !read(MANUAL_KEY) &&
+    profileLang &&
+    profileLang !== 'ru' &&
+    messages[profileLang] &&
+    profileLang !== locale.value
+  if (fromProfile) {
+    locale.value = profileLang
+    write(AUTO_KEY, profileLang)
+    applyDocumentLang()
+    return
+  }
+  if (profileLang !== locale.value) saveProfileLang(locale.value)
+}
+
+export function setLocale(code) {
+  if (!messages[code]) return
+  write(MANUAL_KEY, code)
+  if (code === locale.value) return
+  locale.value = code
+  applyDocumentLang()
+  import('./composables/useAnalytics')
+    .then(({ logEvent }) => logEvent('language_changed', { lang: code }))
+    .catch(() => {})
+  saveProfileLang(code)
 }

@@ -17,7 +17,7 @@ import {
   MAX_WAKE_MINUTES,
   fillTemplate,
 } from '../lib/antiscroll'
-import { t, plural } from '../i18n'
+import { t, plural, deviceLocale } from '../i18n'
 import { logEvent } from './useAnalytics'
 
 const KEYS = {
@@ -247,4 +247,17 @@ export async function openExternal(url) {
     console.log('openExternal error:', e)
     return false
   }
+}
+
+// Название действия Oyan в «Командах» — так, как его покажет iPhone. «Команды»
+// берут его из локализации приложения по языку телефона, а не по языку,
+// выбранному в Oyan: на английском iPhone — «Anti-scroll», иначе — «Анти-скролл»
+// (см. ios/App/App/Localizable.xcstrings).
+export function intentTitle(appLabel) {
+  return `${deviceLocale() === 'en' ? 'Anti-scroll' : 'Анти-скролл'}: ${appLabel}`
+}
+
+// Шаг инструкции с подставленными приложением и названием действия.
+export function setupStep(step, appLabel) {
+  return step.replaceAll('{app}', appLabel).replaceAll('{action}', intentTitle(appLabel))
 }

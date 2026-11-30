@@ -120,7 +120,7 @@ enum AntiScrollPicker {
         guard let snap = snapshot else {
             return AntiScrollOffer(
                 id: "pick-task", type: "task", habitId: nil,
-                bodies: ["Выбери одну задачу, с которой начнёшь"]
+                bodies: [NSLocalizedString("Pick one task to start with", comment: "Запасной текст баннера")]
             )
         }
         let last = lastId
@@ -219,7 +219,7 @@ enum AntiScrollNotification {
     @available(iOS 26.0, *)
     static func post(app: InterceptedApp, title: String?, offer: AntiScrollOffer) async -> Bool {
         let content = UNMutableNotificationContent()
-        content.title = (title ?? "Ты открыл {app}")
+        content.title = (title ?? NSLocalizedString("You opened {app}", comment: "Запасной заголовок баннера"))
             .replacingOccurrences(of: "{app}", with: app.label)
         content.body = offer.bodies.randomElement() ?? ""
         // Без звука: баннер и так на виду, а звук при каждом открытии ленты раздражал бы.
@@ -263,7 +263,7 @@ enum AntiScrollNotification {
 enum InterceptedApp: String, AppEnum {
     case instagram, tiktok, youtube
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Приложение"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "App"
     static let caseDisplayRepresentations: [InterceptedApp: DisplayRepresentation] = [
         .instagram: "Instagram",
         .tiktok: "TikTok",
@@ -282,15 +282,17 @@ enum InterceptedApp: String, AppEnum {
 
 @available(iOS 26.0, *)
 struct AntiScrollIntent: AppIntent {
-    static let title: LocalizedStringResource = "Анти-скролл"
+    // Тексты — на английском (язык разработки), переводы на русский и казахский —
+    // в Localizable.xcstrings. «Команды» показывают их на языке телефона.
+    static let title: LocalizedStringResource = "Anti-scroll"
     static let description = IntentDescription(
-        "Предлагает короткое дело вместо ленты: привычку, задачу или рефлексию. Если перехват на время отключён, ничего не делает."
+        "Suggests a quick task instead of the feed: a habit, a task or a reflection. Does nothing while interception is paused."
     )
 
     // Стартуем в фоне; на передний план выходим, только если нельзя показать баннер.
     static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
 
-    @Parameter(title: "Приложение", default: .instagram)
+    @Parameter(title: "App", default: .instagram)
     var app: InterceptedApp
 
     init() {}
@@ -343,25 +345,28 @@ struct AntiScrollIntent: AppIntent {
 
 // Готовые действия, по одному на приложение: в списке на экране автоматизации
 // они видны сразу с нужным приложением, выбирать параметр не приходится.
+// Переводы фраз — в AppShortcuts.xcstrings, коротких названий — в
+// Localizable.xcstrings. Название «Anti-scroll: …» упоминает инструкция в
+// приложении (intentTitle в src/composables/useAntiScroll.js).
 @available(iOS 26.0, *)
 struct OyanShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: AntiScrollIntent(app: .instagram),
-            phrases: ["Анти-скролл Instagram в \(.applicationName)"],
-            shortTitle: "Анти-скролл: Instagram",
+            phrases: ["Anti-scroll Instagram in \(.applicationName)"],
+            shortTitle: "Anti-scroll: Instagram",
             systemImageName: "hand.raised"
         )
         AppShortcut(
             intent: AntiScrollIntent(app: .tiktok),
-            phrases: ["Анти-скролл TikTok в \(.applicationName)"],
-            shortTitle: "Анти-скролл: TikTok",
+            phrases: ["Anti-scroll TikTok in \(.applicationName)"],
+            shortTitle: "Anti-scroll: TikTok",
             systemImageName: "hand.raised"
         )
         AppShortcut(
             intent: AntiScrollIntent(app: .youtube),
-            phrases: ["Анти-скролл YouTube в \(.applicationName)"],
-            shortTitle: "Анти-скролл: YouTube",
+            phrases: ["Anti-scroll YouTube in \(.applicationName)"],
+            shortTitle: "Anti-scroll: YouTube",
             systemImageName: "hand.raised"
         )
     }

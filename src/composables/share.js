@@ -1,6 +1,8 @@
 // Шаринг invite-ссылки для парных привычек. Без нативного плагина: пробуем
 // Web Share API, при отсутствии/отмене — копируем ссылку в буфер.
 
+import { t } from '../i18n'
+
 export function inviteLink(code) {
   return `https://oyan-app.netlify.app/join/${code}`
 }
@@ -12,7 +14,7 @@ export async function shareInvite(code) {
     try {
       await navigator.share({
         title: 'Oyan',
-        text: 'Присоединяйся к парной привычке в Oyan',
+        text: t('pairs.shareText'),
         url,
       })
       return true

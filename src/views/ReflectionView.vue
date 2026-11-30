@@ -84,7 +84,7 @@
 </template>
 
 <script setup>
-import { t } from '../i18n'
+import { t, formatDay } from '../i18n'
 import { ref, computed } from 'vue'
 // import { useRouter } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
@@ -143,8 +143,7 @@ function save() {
 }
 
 function formatDate(dateStr) {
-  const d = new Date(dateStr)
-  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+  return formatDay(dateStr, { month: 'long' })
 }
 
 function moodEmoji(value) {

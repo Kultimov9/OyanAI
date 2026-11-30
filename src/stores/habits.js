@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { supabase } from '../lib/supabase'
 import { logEvent } from '../composables/useAnalytics'
-import { t, applyProfileLocale } from '../i18n'
+import { t, syncProfileLocale } from '../i18n'
 import { useFriendsStore } from './friends'
 import { usePairsStore } from './pairs'
 import { localDay, dayDiff } from '../lib/dates'
@@ -148,9 +148,10 @@ export const useHabitsStore = defineStore('habits', {
       this.username = profileRes.data?.username || null
       this.avatarUrl = profileRes.data?.avatar_url || null
       this.email = user.email || null
-      // Язык из профиля — чтобы после переустановки или на втором устройстве
-      // интерфейс открылся на том же языке. Ручной выбор на устройстве важнее.
-      applyProfileLocale(profileRes.data?.lang)
+      // Язык сверяем с профилем: выбранный на другом устройстве применится
+      // здесь, а язык интерфейса уйдёт в профиль — на нём сервер пишет пуши.
+      // Профиль не загрузился — ничего не трогаем.
+      if (profileRes.data) syncProfileLocale(profileRes.data.lang, user.id)
       this.activeHour = profileRes.data?.active_hour ?? null
       this.aiConsentAt = profileRes.data?.ai_consent_at ?? null
 
@@ -287,7 +288,7 @@ export const useHabitsStore = defineStore('habits', {
         const { error: upErr } = await supabase.storage
           .from('avatars')
           .upload(path, blob, { upsert: true, contentType: 'image/jpeg' })
-        if (upErr) return { ok: false, error: upErr.message || 'Не удалось загрузить' }
+        if (upErr) return { ok: false, error: upErr.message || t('profile.uploadFailed') }
 
         const { data } = supabase.storage.from('avatars').getPublicUrl(path)
         // cache-buster ?t — иначе iOS покажет старую закэшированную картинку.
@@ -297,7 +298,7 @@ export const useHabitsStore = defineStore('habits', {
         logEvent('avatar_updated', {})
         return { ok: true }
       } catch (e) {
-        return { ok: false, error: e.message || 'Ошибка загрузки' }
+        return { ok: false, error: e.message || t('profile.uploadFailed') }
       }
     },
 

@@ -1,6 +1,8 @@
 <template>
   <!-- Онбординг — фирменный, тёмный при любой теме (см. style.css). -->
   <div class="onboarding" data-theme="dark" :class="step === 2 ? 'light' : 'dark'">
+    <!-- Язык можно поменять на любом шаге онбординга. -->
+    <LangSwitch class="lang-corner" />
     <div class="slide" v-if="step === 0">
       <div class="icon-wrap">🚀</div>
       <h1 class="title">{{ t('onboarding.title1') }}</h1>
@@ -69,6 +71,7 @@ import { useHabitsStore } from '../stores/habits'
 import { logEvent } from '../composables/useAnalytics'
 import { requestPushPermission } from '../composables/usePush'
 import { t } from '../i18n'
+import LangSwitch from '../components/LangSwitch.vue'
 
 const router = useRouter()
 const store = useHabitsStore()
@@ -142,6 +145,7 @@ async function skipOnboarding() {
 
 <style scoped>
 .onboarding {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -155,6 +159,13 @@ async function skipOnboarding() {
 
 .onboarding.light {
   background: var(--bg);
+}
+
+.lang-corner {
+  position: absolute;
+  top: calc(var(--safe-top) + 6px);
+  right: 16px;
+  z-index: 5;
 }
 
 .slide {

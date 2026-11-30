@@ -68,7 +68,7 @@
         <div v-for="habit in completedHabits" :key="habit.id" class="completed-item">
           <span class="check">✓</span>
           <span>{{ habit.emoji }} {{ habit.name }}</span>
-          <span class="streak">{{ habit.streak }} {{ t('home.dayShort') }}</span>
+          <span class="streak">{{ t('home.streakShort', { n: habit.streak }) }}</span>
         </div>
       </div>
     </div>

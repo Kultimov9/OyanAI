@@ -46,7 +46,7 @@
         <p class="card-title">{{ t('antiscroll.setupLabel', { app: APPS[key].label }) }}</p>
         <ol class="steps">
           <li v-for="(step, i) in t('antiscroll.steps')" :key="i">
-            {{ step.replaceAll('{app}', APPS[key].label) }}
+            {{ setupStep(step, APPS[key].label) }}
           </li>
         </ol>
 
@@ -85,13 +85,14 @@ import { useRouter } from 'vue-router'
 import { Check } from 'lucide-vue-next'
 import { logEvent } from '../composables/useAnalytics'
 import { copyText } from '../composables/share'
-import { t, locale } from '../i18n'
+import { t, intlLocale } from '../i18n'
 import { APPS, APP_KEYS, wakeLink } from '../lib/antiscroll'
 import {
   getSelectedApps,
   setSelectedApps,
   openExternal,
   getIntentLastRun,
+  setupStep,
 } from '../composables/useAntiScroll'
 
 const router = useRouter()
@@ -145,7 +146,7 @@ const lastRun = ref(null)
 const lastRunText = computed(() => {
   const run = lastRun.value
   if (!run?.at) return t('antiscroll.lastRunNever', { app: APPS[testApp.value].label })
-  const time = new Date(run.at).toLocaleString(locale.value === 'kk' ? 'kk-KZ' : 'ru-RU', {
+  const time = new Date(run.at).toLocaleString(intlLocale(), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

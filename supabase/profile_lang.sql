@@ -10,8 +10,10 @@ alter table public.profiles
 
 -- Допускаем только известные приложению языки: опечатка в коде языка привела бы
 -- к тому, что серверные тексты молча ушли бы в фолбэк.
+-- 'en' — английский интерфейс (ноябрь 2026). Файл можно запускать повторно:
+-- колонка уже есть, ограничение пересоздаётся.
 alter table public.profiles
   drop constraint if exists profiles_lang_check;
 
 alter table public.profiles
-  add constraint profiles_lang_check check (lang in ('ru', 'kk'));
+  add constraint profiles_lang_check check (lang in ('ru', 'kk', 'en'));

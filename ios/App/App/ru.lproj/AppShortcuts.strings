@@ -1,0 +1,4 @@
+/* Фразы для Siri и поиска (AppShortcutsProvider в AntiScrollIntent.swift). */
+"Anti-scroll Instagram in ${applicationName}" = "Анти-скролл Instagram в ${applicationName}";
+"Anti-scroll TikTok in ${applicationName}" = "Анти-скролл TikTok в ${applicationName}";
+"Anti-scroll YouTube in ${applicationName}" = "Анти-скролл YouTube в ${applicationName}";

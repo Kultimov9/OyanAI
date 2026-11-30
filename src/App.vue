@@ -30,7 +30,7 @@ import { logLoginEvent, setupResumeTracking } from './lib/loginEvents'
 import { logEvent } from './composables/useAnalytics'
 import { nudgeToast, appToast, avatarViewer } from './composables/uiState'
 import { darkScreen } from './composables/useTheme'
-import { locale } from './i18n'
+import { locale, t } from './i18n'
 import { syncTimezone } from './composables/useWeekly'
 import {
   APPS,
@@ -242,7 +242,7 @@ onMounted(async () => {
 
     // Приглашения в пару от друзей.
     pairs.subscribePairInvites(({ habitName, fromName }) => {
-      const text = `${fromName} зовёт делать «${habitName}» вместе`
+      const text = t('pairs.inviteText', { nick: fromName, habit: habitName })
       appToast.value = { text, to: '/habits' }
       notifyInfo(text)
     })
@@ -251,7 +251,7 @@ onMounted(async () => {
     const friends = useFriendsStore()
     friends.fetchFriends()
     friends.subscribeFriends(() => {
-      const text = 'Новый запрос в друзья'
+      const text = t('toast.friendRequest')
       appToast.value = { text, to: '/friends' }
       notifyInfo(text)
     })
@@ -268,21 +268,44 @@ onMounted(async () => {
       friends.fetchFriends()
     })
 
-    const today = new Date().toISOString().split('T')[0]
-    await setupNotifications()
+    await refreshNotifications()
 
-    if (store.lastNotifGenDate !== today && store.onboarded) {
+    // Сменили язык — уведомления, запланированные на старом, переписываем на
+    // новом: утреннее, вечернее, напоминания о задачах и AI-уведомления.
+    // Только если уведомления уже разрешены: смена языка не должна вызывать
+    // системный запрос разрешения. Приветствие наставника на главной тоже
+    // сгенерируется заново.
+    watch(locale, async () => {
+      store.aiGreetingDate = ''
+      store.lastNotifGenDate = ''
       try {
-        const notifications = await generateNotifications()
-        store.setCustomNotifications(notifications)
-        store.lastNotifGenDate = today
-        await setupNotifications()
+        const { display } = await LocalNotifications.checkPermissions()
+        if (display === 'granted') await refreshNotifications()
       } catch (e) {
-        console.log('AI notifs error:', e)
+        console.log('relocalize notifications error:', e)
       }
-    }
+    })
   }
 })
+
+// Локальные уведомления: утреннее, вечернее и напоминания о задачах, плюс раз
+// в день — AI-уведомления на сегодня.
+async function refreshNotifications() {
+  const store = useHabitsStore()
+  const today = new Date().toISOString().split('T')[0]
+  await setupNotifications()
+
+  if (store.lastNotifGenDate !== today && store.onboarded) {
+    try {
+      const notifications = await generateNotifications()
+      store.setCustomNotifications(notifications)
+      store.lastNotifGenDate = today
+      await setupNotifications()
+    } catch (e) {
+      console.log('AI notifs error:', e)
+    }
+  }
+}
 </script>
 
 <style scoped>

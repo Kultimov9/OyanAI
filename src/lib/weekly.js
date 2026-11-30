@@ -136,9 +136,13 @@ export function cardStats(summary) {
 
 // «3–9 ноября» или «28 октября – 3 ноября». months — названия в родительном
 // падеже (для казахского — в именительном, там число идёт так же).
-export function weekRangeLabel(start, months) {
+// monthFirst — английский порядок: «November 3–9», «October 28 – November 3».
+export function weekRangeLabel(start, months, { monthFirst = false } = {}) {
   const a = parseDay(start)
   const b = parseDay(addDays(start, 6))
-  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${months[b.getMonth()]}`
-  return `${a.getDate()} ${months[a.getMonth()]} – ${b.getDate()} ${months[b.getMonth()]}`
+  const day = (d) => (monthFirst ? `${months[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${months[d.getMonth()]}`)
+  if (a.getMonth() !== b.getMonth()) return `${day(a)} – ${day(b)}`
+  return monthFirst
+    ? `${months[a.getMonth()]} ${a.getDate()}–${b.getDate()}`
+    : `${a.getDate()}–${b.getDate()} ${months[b.getMonth()]}`
 }

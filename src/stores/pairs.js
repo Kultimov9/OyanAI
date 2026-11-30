@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { supabase } from '../lib/supabase'
 import { logEvent } from '../composables/useAnalytics'
+import { t } from '../i18n'
 
 const todayStr = () => new Date().toISOString().split('T')[0]
 const iso = (d) => d.toISOString().split('T')[0]
@@ -23,20 +24,21 @@ function genCode() {
 }
 
 // Понятное сообщение об ошибке accept_invite. RPC может кидать разные тексты —
-// матчим по ключевым словам; для нераспознанных показываем реальную причину.
+// матчим по ключевым словам (в том числе русским: так пишет база); для
+// нераспознанных показываем реальную причину.
 function mapAcceptError(error) {
   const m = (error?.message || '').toLowerCase()
   // Функция не найдена / неверная сигнатура (частый кейс: параметр не `code`).
   if (error?.code === 'PGRST202' || m.includes('could not find the function') || m.includes('schema cache'))
-    return 'Функция accept_invite не найдена. Проверь имя и параметр (должен быть code) в Supabase.'
+    return t('pairs.errFunction')
   if (m.includes('not found') || m.includes('не найд') || m.includes('invalid') || m.includes('no rows'))
-    return 'Код не найден'
+    return t('pairs.errNotFound')
   if (m.includes('own') || m.includes('self') || m.includes('свой') || m.includes('creator'))
-    return 'Нельзя принять собственный код'
+    return t('pairs.errOwn')
   if (m.includes('taken') || m.includes('already') || m.includes('занят') || m.includes('active') || m.includes('partner'))
-    return 'Эта пара уже занята'
+    return t('pairs.errTaken')
   // Нераспознанное — показываем реальный текст, чтобы было видно причину.
-  return error?.message ? `Ошибка: ${error.message}` : 'Не удалось присоединиться. Проверь код.'
+  return error?.message ? t('pairs.errWith', { msg: error.message }) : t('pairs.errGeneric')
 }
 
 export const usePairsStore = defineStore('pairs', {
@@ -93,7 +95,7 @@ export const usePairsStore = defineStore('pairs', {
     partnerName() {
       return (pair) => {
         const pid = this.partnerId(pair)
-        return this.partnerNames[pid]?.username || 'Друг'
+        return this.partnerNames[pid]?.username || t('friendProfile.friend')
       }
     },
     partnerAvatar() {
@@ -105,8 +107,8 @@ export const usePairsStore = defineStore('pairs', {
       const today = todayStr()
       const c = (pair.completions || []).find((x) => x.user_id === userId && x.date === today)
       if (!c?.created_at) return ''
-      const t = new Date(c.created_at)
-      return `в ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`
+      const at = new Date(c.created_at)
+      return t('pairs.at', { time: `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}` })
     },
 
     // Мини-хитмап 14 дней: [{ date, me, partner }] от старых к новым.
@@ -392,11 +394,11 @@ export const usePairsStore = defineStore('pairs', {
           (payload) => {
             const row = payload.new
             const pair = this.pairs.find((p) => p.id === row.pair_id)
-            const fromName = this.partnerNames[row.from_user]?.username || 'Друг'
+            const fromName = this.partnerNames[row.from_user]?.username || t('friendProfile.friend')
             logEvent('nudge_received', { pair_id: row.pair_id, habit_name: pair?.habit_name })
             onNudge?.({
               pairId: row.pair_id,
-              habitName: pair?.habit_name || 'привычку',
+              habitName: pair?.habit_name || t('pairs.habitFallback'),
               fromName,
             })
           },
@@ -435,8 +437,8 @@ export const usePairsStore = defineStore('pairs', {
             // подтягиваем список целиком (вызов дедуплицирован).
             await this.fetchPairs()
             const row = payload.new
-            const fromName = this.partnerNames[row.creator_id]?.username || 'Друг'
-            onInvite?.({ habitName: row.habit_name || 'привычку', fromName })
+            const fromName = this.partnerNames[row.creator_id]?.username || t('friendProfile.friend')
+            onInvite?.({ habitName: row.habit_name || t('pairs.habitFallback'), fromName })
           },
         )
         // Статус приглашения поменялся (приняли/отклонили с другого устройства).

@@ -103,8 +103,8 @@ export async function setupNotifications() {
       : [
           {
             id: 1,
-            title: 'Доброе утро 👋',
-            body: 'Одно маленькое дело изменит твой день. Начни прямо сейчас.',
+            title: t('notify.morningTitle'),
+            body: t('notify.morningBody'),
             schedule: {
               on: { hour: morningHour, minute: 0 },
               repeats: true,
@@ -115,8 +115,8 @@ export async function setupNotifications() {
     // Вечернее — про рефлексию, а не про привычки, поэтому остаётся всегда.
     {
       id: 2,
-      title: 'Как прошёл день? 💬',
-      body: 'Запиши рефлексию — это займёт 30 секунд.',
+      title: t('notify.eveningTitle'),
+      body: t('notify.eveningBody'),
       schedule: {
         on: { hour: eveningHour, minute: 0 },
         repeats: true,
@@ -247,7 +247,7 @@ export async function notifyNudge(fromName, habitName) {
         {
           id: 98,
           title: 'Oyan',
-          body: `${fromName} зовёт сделать «${habitName}» прямо сейчас`,
+          body: t('notify.nudge', { nick: fromName, habit: habitName }),
           schedule: { at: new Date(Date.now() + 300) },
         },
       ],
@@ -296,9 +296,7 @@ export async function scheduleEveningReminder(habitName) {
       {
         id: 99,
         title: 'Oyan',
-        body: habitName
-          ? `Самое время для «${habitName}». Сделаешь маленький шаг?`
-          : 'Самое время для маленького шага.',
+        body: habitName ? t('notify.timeFor', { habit: habitName }) : t('notify.timeForAny'),
         schedule: { at, allowWhileIdle: true },
       },
     ],

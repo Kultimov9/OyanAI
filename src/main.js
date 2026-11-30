@@ -6,6 +6,7 @@ import { SplashScreen } from '@capacitor/splash-screen'
 import router from './router'
 import App from './App.vue'
 import { initTheme } from './composables/useTheme'
+import { applyDocumentLang } from './i18n'
 import './style.css'
 
 // Класс платформы на <html> — от него зависят верхние отступы (см. style.css).
@@ -15,6 +16,8 @@ document.documentElement.classList.add(`platform-${Capacitor.getPlatform()}`)
 
 // Тема — до монтирования: первый кадр сразу в выбранной теме.
 initTheme()
+// Язык документа (язык интерфейса выбирается в i18n.js при загрузке).
+applyDocumentLang()
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)

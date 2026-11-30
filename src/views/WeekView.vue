@@ -120,7 +120,8 @@ const history = computed(() =>
 )
 
 // Названия месяцев в родительном падеже уже есть в словаре профиля друга.
-const rangeLabel = (start) => weekRangeLabel(start, t('friendProfile.months'))
+const rangeLabel = (start) =>
+  weekRangeLabel(start, t('friendProfile.months'), { monthFirst: locale.value === 'en' })
 
 function historyMeta(w) {
   if (w.weak) return t('week.historyQuiet')

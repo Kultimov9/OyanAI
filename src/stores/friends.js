@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { supabase } from '../lib/supabase'
 import { logEvent } from '../composables/useAnalytics'
+import { t } from '../i18n'
 
 // Realtime-канал живёт вне state.
 let friendsChannel = null
@@ -123,7 +124,7 @@ export const useFriendsStore = defineStore('friends', {
     // Удаление из друзей. Строка удаляется целиком, поэтому дружба пропадает
     // сразу у обоих. Парные привычки живут в другой таблице и остаются.
     async removeFriend(friendshipId) {
-      if (!friendshipId) return { ok: false, error: 'Не найден идентификатор дружбы.' }
+      if (!friendshipId) return { ok: false, error: t('friends.errNoId') }
 
       // .select() возвращает удалённые строки. Без него RLS, запретившая
       // удаление, выглядит как успех: ошибки нет, но строка на месте — и друг
@@ -141,7 +142,7 @@ export const useFriendsStore = defineStore('friends', {
       if (!data?.length) {
         return {
           ok: false,
-          error: 'Не удалось удалить: нет прав на это действие в базе.',
+          error: t('friends.errNoRights'),
         }
       }
 

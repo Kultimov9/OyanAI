@@ -1,0 +1,145 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Anti-scroll" : {
+      "comment" : "Название действия в «Командах»",
+      "extractionState" : "stale",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл"
+          }
+        }
+      }
+    },
+    "Anti-scroll: Instagram" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл: Instagram"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл: Instagram"
+          }
+        }
+      }
+    },
+    "Anti-scroll: TikTok" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл: TikTok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл: TikTok"
+          }
+        }
+      }
+    },
+    "Anti-scroll: YouTube" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл: YouTube"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анти-скролл: YouTube"
+          }
+        }
+      }
+    },
+    "App" : {
+      "comment" : "Параметр действия: какое приложение перехватывать",
+      "extractionState" : "stale",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Қосымша"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение"
+          }
+        }
+      }
+    },
+    "Pick one task to start with" : {
+      "comment" : "Запасной текст баннера",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бастайтын бір тапсырманы таңда"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери одну задачу, с которой начнёшь"
+          }
+        }
+      }
+    },
+    "Suggests a quick task instead of the feed: a habit, a task or a reflection. Does nothing while interception is paused." : {
+      "comment" : "Описание действия в «Командах»",
+      "extractionState" : "stale",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лента орнына қысқа іс ұсынады: әдет, тапсырма немесе рефлексия. Тосқауыл уақытша өшірулі болса, ештеңе істемейді."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагает короткое дело вместо ленты: привычку, задачу или рефлексию. Если перехват на время отключён, ничего не делает."
+          }
+        }
+      }
+    },
+    "You opened {app}" : {
+      "comment" : "Запасной заголовок баннера",
+      "localizations" : {
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{app} аштың"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты открыл {app}"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

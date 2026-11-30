@@ -6,12 +6,18 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Oyan</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ru</string>
+		<string>kk</string>
+	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Нужен доступ к фото, чтобы установить аватар профиля.</string>
+	<string>Oyan needs access to your photos so you can set a profile picture.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Нужен доступ к фото, чтобы установить аватар профиля.</string>
+	<string>Oyan saves your weekly recap card to Photos.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Нужен доступ к камере, чтобы сделать фото для аватара.</string>
+	<string>Oyan needs camera access so you can take a photo for your profile.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

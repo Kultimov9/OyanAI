@@ -53,6 +53,10 @@ const EXTRA = {
   friends: { path: '/friends' },
   antiscroll: { path: '/antiscroll' },
   blocked: { path: '/blocked' },
+  onboarding: { path: '/onboarding' },
+  onboardingHabits: { path: '/onboarding', click: '.btn' },
+  auth: { path: '/auth' },
+  authLang: { path: '/auth', click: '.pill' },
 }
 
 const THEME = process.env.THEME || ''

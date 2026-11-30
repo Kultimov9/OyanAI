@@ -17,7 +17,8 @@ type Dict = {
   reengageFallback: string
   weeklyTitle: string
   weeklyBody: string
-  // Формы счётных слов: [1, 2-4, 5+]. В казахском форма одна.
+  // Формы счётных слов: [1, 2-4, 5+]. В английском две: [1, остальные].
+  // В казахском форма одна.
   dayWord: string[]
   minuteWord: string[]
   promptLang: string
@@ -54,16 +55,31 @@ const MESSAGES: Record<string, Dict> = {
     promptLang: 'на казахском языке (қазақ тілінде)',
     promptExample: 'Оқусыз үш күн — болады. 5 минуттан қайта бастаймыз ба?',
   },
+  en: {
+    friendFallback: 'A friend',
+    habitFallback: 'a habit',
+    nudge: '{nick} is nudging you to do {habit} right now',
+    friendRequest: '{nick} wants to add you as a friend',
+    pairInvite: '{nick} invites you to do {habit} together',
+    reengageFallback: '{days} {dayWord} without “{habit}” — it happens. Start again with {minutes} {minuteWord}?',
+    weeklyTitle: 'Your weekly recap is ready',
+    weeklyBody: 'See how the last seven days went.',
+    dayWord: ['day', 'days'],
+    minuteWord: ['minute', 'minutes'],
+    promptLang: 'на английском языке (in English)',
+    promptExample: 'Three days without reading — it happens. Start again with just 5 minutes?',
+  },
 }
 
 export function dict(lang: string | null | undefined): Dict {
   return MESSAGES[lang || ''] || MESSAGES[DEFAULT_LANG]
 }
 
-// Выбор формы счётного слова по русским правилам. Для языков с одной формой
-// (казахский) массив состоит из одного элемента и возвращается он же.
+// Выбор формы счётного слова. Одна форма (казахский) — она и возвращается;
+// две (английский) — единственное и множественное; три — русские правила.
 export function plural(n: number, forms: string[]): string {
   if (forms.length === 1) return forms[0]
+  if (forms.length === 2) return Math.abs(n) === 1 ? forms[0] : forms[1]
   const abs = Math.abs(n) % 100
   const last = abs % 10
   if (abs > 10 && abs < 20) return forms[2]

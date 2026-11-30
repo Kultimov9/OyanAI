@@ -60,7 +60,7 @@
 
             <ol class="steps">
               <li v-for="(step, i) in t('antiscroll.steps')" :key="i">
-                {{ step.replaceAll('{app}', appLabel) }}
+                {{ setupStep(step, appLabel) }}
               </li>
             </ol>
           </div>
@@ -88,6 +88,7 @@ import {
   setSelectedApps,
   openExternal,
   getIntentLastRun,
+  setupStep,
 } from '../composables/useAntiScroll'
 
 const props = defineProps({ open: { type: Boolean, default: false } })

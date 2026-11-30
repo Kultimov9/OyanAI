@@ -28,6 +28,8 @@ import WeekView from '@/views/WeekView.vue'
 import FriendsView from '@/views/FriendsView.vue'
 import AntiScrollView from '@/views/AntiScrollView.vue'
 import BlockedView from '@/views/BlockedView.vue'
+import OnboardingView from '@/views/OnboardingView.vue'
+import AuthView from '@/views/AuthView.vue'
 import { demoData, demoWakeWeeks, ME, FRIEND } from './demo'
 import '@/style.css'
 
@@ -110,7 +112,7 @@ const app = createApp({
     const route = useRoute()
     const hideNav = computed(
       () =>
-        ['/wake', '/week', '/profile', '/friends', '/antiscroll', '/blocked'].includes(route.path) ||
+        ['/wake', '/week', '/profile', '/friends', '/antiscroll', '/blocked', '/onboarding', '/auth'].includes(route.path) ||
         route.path.startsWith('/timer'),
     )
     return () =>
@@ -197,6 +199,8 @@ const router = createRouter({
     { path: '/friends', component: FriendsView },
     { path: '/antiscroll', component: AntiScrollView },
     { path: '/blocked', component: BlockedView },
+    { path: '/onboarding', component: OnboardingView },
+    { path: '/auth', component: AuthView },
   ],
 })
 app.use(router)

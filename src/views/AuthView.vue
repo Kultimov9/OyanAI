@@ -1,6 +1,9 @@
 <template>
   <!-- Экран входа — фирменный, тёмный при любой теме (см. style.css). -->
   <div class="auth-view" data-theme="dark">
+    <!-- Язык — сразу на первом экране: тот, кому язык телефона не подошёл,
+         не должен разбираться во входе на незнакомом языке. -->
+    <LangSwitch class="lang-corner" />
     <img :src="logoUrl" class="logo" alt="Oyan" />
     <div class="auth-content">
       <p class="subtitle">
@@ -60,6 +63,7 @@ import { supabase } from '../lib/supabase'
 import { useHabitsStore } from '../stores/habits'
 import { logLoginEvent } from '../lib/loginEvents'
 import logoUrl from '@/assets/logo-wordmark.png'
+import LangSwitch from '../components/LangSwitch.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -182,6 +186,7 @@ async function handleAuth() {
 
 <style scoped>
 .auth-view {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -189,6 +194,11 @@ async function handleAuth() {
   justify-content: flex-start;
   padding: 9vh 24px 24px;
   background: linear-gradient(160deg, var(--bg) 0%, var(--surface-2) 50%, var(--line-2) 100%);
+}
+.lang-corner {
+  position: absolute;
+  top: calc(var(--safe-top) + 6px);
+  right: 16px;
 }
 .auth-content {
   width: 100%;

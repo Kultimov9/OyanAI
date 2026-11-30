@@ -277,8 +277,8 @@
 import { ref, computed } from 'vue'
 import { useHabitsStore } from '../stores/habits'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
-import { t, locale } from '../i18n'
-import { localDay, addDays, parseDay, dayTime } from '../lib/dates'
+import { t, formatDay } from '../i18n'
+import { localDay, addDays, dayTime } from '../lib/dates'
 import { Plus, Trash2, Check, CalendarDays, Bell, ChevronRight } from 'lucide-vue-next'
 
 const store = useHabitsStore()
@@ -363,24 +363,9 @@ function addTask() {
   resetDraft()
 }
 
-// Русский формат берём из Intl, казахский собираем сами: данных kk-KZ в Intl
-// может не быть, и тогда вместо «5 қаз» выходит «M10 5».
-// Результат: «пн, 5 окт» / «дс, 5 қаз»; поля — как в toLocaleDateString.
-function fmt(day, { weekday: wd = false, month = 'short' } = {}) {
-  const d = parseDay(day)
-  if (locale.value === 'kk') {
-    const months = t(month === 'long' ? 'tasks.monthsLong' : 'tasks.monthsShort')
-    const date = month ? `${d.getDate()} ${months[d.getMonth()]}` : ''
-    const w = wd ? t('tasks.weekdaysShort')[d.getDay()] : ''
-    return [w, date].filter(Boolean).join(', ')
-  }
-  return d
-    .toLocaleDateString('ru-RU', {
-      ...(wd ? { weekday: 'short' } : {}),
-      ...(month ? { day: 'numeric', month } : {}),
-    })
-    .replace(/\.$/, '')
-}
+// Формат дат — общий для всех экранов (formatDay в i18n.js): «пн, 5 окт» /
+// «Mon, Oct 5» / «дс, 5 қаз».
+const fmt = formatDay
 
 const shortDay = (day) => fmt(day)
 const longDay = (day) => fmt(day, { weekday: true, month: 'long' })
@@ -435,8 +420,7 @@ function formatDeadline(goal) {
 }
 
 function formatDate(dateStr) {
-  const d = new Date(dateStr)
-  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+  return formatDay(dateStr, { month: 'long' })
 }
 </script>
 

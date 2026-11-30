@@ -82,6 +82,33 @@ const TEXT = {
     friend: 'aruzhan',
     pair: ['Таңғы жүгіру', '🏃'],
   },
+  en: {
+    habits: [
+      ['Reading', '📚'],
+      ['Warm-up', '💪'],
+      ['Spanish', '📘'],
+      ['Meditation', '🧘'],
+      ['Walk', '🚶'],
+    ],
+    tasks: [
+      'Call the bank',
+      'Buy a gift for Mom',
+      'Send the report',
+      'Book a doctor’s appointment',
+      'Renew insurance',
+    ],
+    goal: 'Read 12 books',
+    steps: ['“Atomic Habits”', '“Deep Work”', '“Thinking, Fast and Slow”', '“The Willpower Instinct”'],
+    note: 'Barely opened the feed, the evening felt calm.',
+    ai: [
+      'How do I keep up my reading?',
+      'You’ve read 12 days in a row — that’s a habit now, not an effort. Keep the bar low: 5 minutes a day. Your best time is the evening, when the feed pulls at you. That’s exactly when Oyan will suggest your book.',
+      'What if I have no energy at all?',
+      'Then one page. The streak matters more than the amount: opening the book for a minute is still a win over scrolling. You’ve already warmed up today, so the mood is there 💪',
+    ],
+    friend: 'emma',
+    pair: ['Morning run', '🏃'],
+  },
 }
 
 export function demoData(lang) {

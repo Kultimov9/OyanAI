@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-import { t } from '../i18n'
+import { t, formatDay } from '../i18n'
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import {
   Chart,
@@ -42,7 +42,7 @@ const last14Days = () => {
     const d = new Date()
     d.setDate(d.getDate() - i)
     const dateStr = d.toISOString().split('T')[0]
-    const label = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+    const label = formatDay(d)
     const completed = store.habits.filter((h) => h.completedDates.includes(dateStr)).length
 
     let maxStreak = 0
