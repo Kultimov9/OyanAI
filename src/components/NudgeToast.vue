@@ -37,9 +37,13 @@ function close() {
 
 function act() {
   const t = nudgeToast.value
-  logEvent('nudge_acted', { pair_id: t?.pairId, habit_name: t?.habitName })
+  logEvent('nudge_acted', { pair_id: t?.pairId, challenge_id: t?.challengeId, habit_name: t?.habitName })
   nudgeToast.value = null
-  router.push('/habits') // парные привычки отмечаются на экране «Привычки»
+  // Пинок в челлендже — сразу таймер его привычки; парные привычки отмечаются
+  // на экране «Привычки».
+  if (t?.challengeId && t.habitId) router.push(`/timer/${t.habitId}`)
+  else if (t?.challengeId) router.push(`/challenge/${t.challengeId}`)
+  else router.push('/habits')
 }
 </script>
 

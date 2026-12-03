@@ -1,6 +1,7 @@
 // push-on-insert — приёмник Database Webhooks на INSERT.
-// Один эндпоинт на три таблицы: разбирает строку, достаёт ник и название
-// привычки, складывает текст и отдаёт в sendPush.
+// Один эндпоинт на четыре таблицы (nudges, friendships, habit_pairs,
+// challenge_members): разбирает строку, достаёт ник и название привычки или
+// челленджа, складывает текст и отдаёт в sendPush.
 // Деплоится с --no-verify-jwt, доступ закрыт заголовком x-push-secret.
 
 import { admin, nickOf, sendPush, checkSecret, json } from '../_shared/push.ts'
@@ -33,11 +34,31 @@ Deno.serve(async (req) => {
   let from: string | null = null
   let body = ''
   let screen = ''
+  // Челлендж, к которому относится пуш (пинок в челлендже или вступление).
+  let challenge: { id: string; title: string; creator_id: string | null; is_official: boolean } | null = null
+  const challengeId = r.challenge_id || null
+  if (challengeId) {
+    const { data } = await db
+      .from('challenges')
+      .select('id, title, creator_id, is_official')
+      .eq('id', challengeId)
+      .maybeSingle()
+    challenge = data
+    if (!challenge) return json({ skipped: 'no_challenge' })
+  }
 
   // Получателя определяем до текста: язык берётся из его профиля.
   if (hook.table === 'nudges') {
     to = r.to_user
     from = r.from_user
+  } else if (hook.table === 'challenge_members') {
+    // Вступление: пишем создателю. Официальный создаю я сам — пуши о каждом
+    // вступившем не нужны. Строки owner сюда не приходят (WHEN в триггере).
+    if (!challenge || challenge.is_official || !challenge.creator_id) {
+      return json({ skipped: 'no_creator_push' })
+    }
+    to = challenge.creator_id
+    from = r.user_id
   } else if (hook.table === 'friendships') {
     // Пуш только на новую заявку; accepted/declined приходят через update.
     if (r.status !== 'pending') return json({ skipped: 'not_pending' })
@@ -60,7 +81,13 @@ Deno.serve(async (req) => {
   const d = dict(await langOf(db, to))
   const nick = (await nickOf(db, from)) || d.friendFallback
 
-  if (hook.table === 'nudges') {
+  if (hook.table === 'nudges' && challenge) {
+    body = fill(d.challengeNudge, { nick, title: challenge.title })
+    screen = 'challenge'
+  } else if (hook.table === 'challenge_members' && challenge) {
+    body = fill(d.challengeJoined, { nick, title: challenge.title })
+    screen = 'challenge'
+  } else if (hook.table === 'nudges') {
     const { data: pair } = await db
       .from('habit_pairs')
       .select('habit_name')
@@ -96,6 +123,7 @@ Deno.serve(async (req) => {
       from_user: from,
       table: hook.table,
       record_id: r.id,
+      ...(challenge ? { challenge_id: challenge.id } : {}),
       push_id: logId,
       push_type: 'social',
     },

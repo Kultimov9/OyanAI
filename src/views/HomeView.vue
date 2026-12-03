@@ -87,6 +87,7 @@
       <button class="announce-close" :aria-label="t('common.cancel')" @click="dismissAntiScroll">×</button>
     </div>
     <AntiScrollSetup :open="antiScrollSetupOpen" @close="antiScrollSetupOpen = false" @done="antiScrollDone" />
+    <ChallengeHomeCard />
     <div
       v-if="!noHabits"
       class="challenge-card"
@@ -137,6 +138,7 @@ import { scheduleEveningReminder } from '../composables/useNotifications'
 import { noHabitsBannerHidden as noHabitsHidden } from '../composables/uiState'
 import logoUrl from '@/assets/logo-wordmark.png'
 import AntiScrollSetup from '../components/AntiScrollSetup.vue'
+import ChallengeHomeCard from '../components/ChallengeHomeCard.vue'
 import {
   antiScrollSupported,
   antiScrollConfigured,

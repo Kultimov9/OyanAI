@@ -119,7 +119,8 @@ async function finish() {
     }
     logEvent('onboarding_completed', { count: selectedHabits.value.length })
     await store.setOnboarded()
-    router.replace('/')
+    // Следом — «Тебя пригласили? Введи код» (можно пропустить).
+    router.replace('/c?onboarding=1')
     // Момент для системного диалога: привычки уже созданы, ценность напоминаний
     // понятна. iOS показывает его один раз за установку. Не ждём ответа: если
     // промис плагина не вернётся, человек не должен застрять на этом экране.
@@ -136,7 +137,8 @@ async function skipOnboarding() {
   try {
     logEvent('onboarding_skipped', { count: selectedHabits.value.length })
     await store.setOnboarded()
-    router.replace('/')
+    // Следом — «Тебя пригласили? Введи код» (можно пропустить).
+    router.replace('/c?onboarding=1')
   } finally {
     busy.value = false
   }

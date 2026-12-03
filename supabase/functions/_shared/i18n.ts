@@ -17,6 +17,9 @@ type Dict = {
   reengageFallback: string
   weeklyTitle: string
   weeklyBody: string
+  // Челленджи: кто-то вступил (создателю) и пинок от участника.
+  challengeJoined: string
+  challengeNudge: string
   // Формы счётных слов: [1, 2-4, 5+]. В английском две: [1, остальные].
   // В казахском форма одна.
   dayWord: string[]
@@ -35,6 +38,8 @@ const MESSAGES: Record<string, Dict> = {
     reengageFallback: '{days} {dayWord} без «{habit}» — бывает. Начнём заново с {minutes} {minuteWord}?',
     weeklyTitle: 'Итоги недели готовы',
     weeklyBody: 'Посмотри, что получилось за эти семь дней.',
+    challengeJoined: '{nick} вступил в твой челлендж «{title}»',
+    challengeNudge: '{nick} напоминает: сегодня ещё «{title}»',
     dayWord: ['день', 'дня', 'дней'],
     // Родительный падеж после «с»: с 1 минуты, с 2 минут, с 5 минут.
     minuteWord: ['минуты', 'минут', 'минут'],
@@ -50,6 +55,8 @@ const MESSAGES: Record<string, Dict> = {
     reengageFallback: '«{habit}» жоқ {days} {dayWord} — болады. {minutes} {minuteWord} қайта бастаймыз ба?',
     weeklyTitle: 'Апта қорытындысы дайын',
     weeklyBody: 'Осы жеті күнде не шыққанын қара.',
+    challengeJoined: '{nick} сенің «{title}» челленджіңе қосылды',
+    challengeNudge: '{nick} еске салады: бүгін әлі «{title}»',
     dayWord: ['күн'],
     minuteWord: ['минуттан'],
     promptLang: 'на казахском языке (қазақ тілінде)',
@@ -64,6 +71,8 @@ const MESSAGES: Record<string, Dict> = {
     reengageFallback: '{days} {dayWord} without “{habit}” — it happens. Start again with {minutes} {minuteWord}?',
     weeklyTitle: 'Your weekly recap is ready',
     weeklyBody: 'See how the last seven days went.',
+    challengeJoined: '{nick} joined your challenge “{title}”',
+    challengeNudge: '{nick} is nudging you: “{title}” is still waiting today',
     dayWord: ['day', 'days'],
     minuteWord: ['minute', 'minutes'],
     promptLang: 'на английском языке (in English)',

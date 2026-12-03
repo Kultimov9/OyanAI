@@ -32,6 +32,8 @@ import { nudgeToast, appToast, avatarViewer } from './composables/uiState'
 import { darkScreen } from './composables/useTheme'
 import { locale, t } from './i18n'
 import { syncTimezone } from './composables/useWeekly'
+import { useChallengesStore } from './stores/challenges'
+import { normalizeCode } from './lib/challenges'
 import {
   APPS,
   UNKNOWN_APP,
@@ -61,8 +63,10 @@ const RESUME_THROTTLE_MS = 30_000
 // проверяется префиксом, а не точным совпадением.
 const hideNav = computed(
   () =>
-    ['/onboarding', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week'].includes(route.path) ||
-    route.path.startsWith('/friend/'),
+    ['/onboarding', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week', '/c'].includes(route.path) ||
+    route.path.startsWith('/friend/') ||
+    route.path.startsWith('/challenge/') ||
+    route.path.startsWith('/c/'),
 )
 
 // Вход, онбординг и просмотр фото всегда тёмные (data-theme="dark" на их
@@ -133,8 +137,21 @@ LocalNotifications.addListener('localNotificationActionPerformed', ({ notificati
   }
 })
 
+// Приглашение в челлендж: oyan://join?c=CODE или https://oyan-app.netlify.app/c/CODE.
+// Код запоминаем: если человек ещё не вошёл, после онбординга экран «Тебя
+// пригласили?» откроет приглашение сам.
+function routeChallenge(url) {
+  const m = url.match(/[?&]c=([A-Za-z0-9]+)/) || url.match(/\/c\/([A-Za-z0-9]+)/)
+  if (!m) return false
+  const code = normalizeCode(m[1])
+  useChallengesStore().savePendingCode(code)
+  router.push(`/c/${code}?src=link`)
+  return true
+}
+
 CapApp.addListener('appUrlOpen', ({ url }) => {
   if (routeWake(url)) return
+  if (routeChallenge(url)) return
   const m = url.match(/join\/([^/?#]+)/)
   if (m) {
     usePairsStore().pendingJoinCode = decodeURIComponent(m[1])
@@ -230,13 +247,15 @@ onMounted(async () => {
         else if (data?.screen === 'pair') router.push('/habits')
         // «Итоги недели готовы» — воскресный пуш.
         else if (data?.screen === 'week') router.push('/week')
+        // Пинок в челлендже или кто-то вступил в мой челлендж.
+        else if (data?.screen === 'challenge' && data.challenge_id) router.push(`/challenge/${data.challenge_id}`)
       },
     })
 
     // Подписка на подталкивания друзей: тост в приложении + локальный пуш.
     const pairs = usePairsStore()
-    pairs.subscribeNudges(({ pairId, habitName, fromName }) => {
-      nudgeToast.value = { pairId, habitName, fromName }
+    pairs.subscribeNudges(({ pairId, challengeId, habitId, habitName, fromName }) => {
+      nudgeToast.value = { pairId, challengeId, habitId, habitName, fromName }
       notifyNudge(fromName, habitName)
     })
 

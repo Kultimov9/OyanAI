@@ -391,8 +391,25 @@ export const usePairsStore = defineStore('pairs', {
         .on(
           'postgres_changes',
           { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${user.id}` },
-          (payload) => {
+          async (payload) => {
             const row = payload.new
+            // Пинок в групповом челлендже: имени отправителя в партнёрах нет —
+            // берём его из участников челленджа.
+            if (row.challenge_id) {
+              const { useChallengesStore } = await import('./challenges')
+              const ch = useChallengesStore()
+              const res = await ch.get(row.challenge_id)
+              const c = res.ok ? res.challenge : null
+              const from = c?.members?.find((m) => m.user_id === row.from_user)
+              logEvent('nudge_received', { challenge_id: row.challenge_id })
+              onNudge?.({
+                challengeId: row.challenge_id,
+                habitId: c?.habit_id || null,
+                habitName: c?.habit_name || t('pairs.habitFallback'),
+                fromName: from?.username || t('friendProfile.friend'),
+              })
+              return
+            }
             const pair = this.pairs.find((p) => p.id === row.pair_id)
             const fromName = this.partnerNames[row.from_user]?.username || t('friendProfile.friend')
             logEvent('nudge_received', { pair_id: row.pair_id, habit_name: pair?.habit_name })

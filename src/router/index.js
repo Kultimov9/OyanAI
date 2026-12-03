@@ -16,6 +16,9 @@ import BlockedView from '../views/BlockedView.vue'
 import WakeView from '../views/WakeView.vue'
 import AntiScrollView from '../views/AntiScrollView.vue'
 import WeekView from '../views/WeekView.vue'
+import ChallengeView from '../views/ChallengeView.vue'
+import ChallengeCreateView from '../views/ChallengeCreateView.vue'
+import ChallengeJoinView from '../views/ChallengeJoinView.vue'
 
 const routes = [
   { path: '/', component: HomeView },
@@ -33,6 +36,11 @@ const routes = [
   { path: '/wake', component: WakeView },
   { path: '/antiscroll', component: AntiScrollView },
   { path: '/week', component: WeekView },
+  // Групповые челленджи. /c/:code — приглашение (тот же путь, что на лендинге).
+  { path: '/challenge/new', component: ChallengeCreateView },
+  { path: '/challenge/:id', component: ChallengeView },
+  { path: '/c', component: ChallengeJoinView },
+  { path: '/c/:code', component: ChallengeJoinView },
 ]
 
 const router = createRouter({

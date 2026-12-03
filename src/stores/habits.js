@@ -123,6 +123,8 @@ export const useHabitsStore = defineStore('habits', {
         isPublic: h.is_public || false,
         // Где привычку можно выполнить: 'anywhere' | 'home'.
         context: h.context || 'anywhere',
+        // Привычка группового челленджа: название и длительность задаёт он.
+        challengeId: h.challenge_id || null,
       }))
       this.tasks = (tasksRes.data || []).map((t) => ({
         id: t.id,
@@ -203,6 +205,9 @@ export const useHabitsStore = defineStore('habits', {
         .catch(() => {})
       import('./friends')
         .then(({ useFriendsStore }) => useFriendsStore().unsubscribeFriends())
+        .catch(() => {})
+      import('./challenges')
+        .then(({ useChallengesStore }) => useChallengesStore().$reset())
         .catch(() => {})
       // Снимаем подписку на пуши до signOut: удаление строки в device_tokens
       // идёт под RLS и требует ещё живой сессии.
@@ -360,6 +365,14 @@ export const useHabitsStore = defineStore('habits', {
           })
           .eq('id', id)
         if (error) console.error('completeHabit error:', error)
+
+        // Привычка челленджа: чекин уже записал триггер в базе — обновляем
+        // «сегодня сделали» и ловим первую отметку после вступления.
+        if (habit.challengeId && !error) {
+          import('./challenges')
+            .then(({ useChallengesStore }) => useChallengesStore().onHabitCompleted(habit, today))
+            .catch(() => {})
+        }
       }
     },
 

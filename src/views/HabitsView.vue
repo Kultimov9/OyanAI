@@ -14,12 +14,21 @@
         </button>
         <button
           class="tab"
+          :class="{ active: activeTab === 'challenges' }"
+          @click="activeTab = 'challenges'"
+        >
+          {{ t('challenge.tab') }}
+        </button>
+        <button
+          class="tab"
           :class="{ active: activeTab === 'progress' }"
           @click="activeTab = 'progress'"
         >
           {{ t('habits.tabProgress') }}
         </button>
       </div>
+
+      <ChallengesTab v-if="activeTab === 'challenges'" />
 
       <template v-if="activeTab === 'habits'">
         <PairHabits />
@@ -48,7 +57,10 @@
             >
               <span class="emoji">{{ habit.emoji }}</span>
               <div class="info">
-                <p class="name">{{ habit.name }}</p>
+                <p class="name">
+                  {{ habit.name }}
+                  <span v-if="habit.challengeId" class="ch-badge">🏆 {{ t('challenge.badge') }}</span>
+                </p>
                 <p class="duration">
                   {{ habit.duration }} {{ t('habits.minutes')
                   }}<template v-if="contextSupported && habit.context === 'home'">
@@ -89,7 +101,10 @@
             <div v-for="habit in completedHabits" :key="habit.id" class="habit-card done">
               <span class="emoji">{{ habit.emoji }}</span>
               <div class="info">
-                <p class="name">{{ habit.name }}</p>
+                <p class="name">
+                  {{ habit.name }}
+                  <span v-if="habit.challengeId" class="ch-badge">🏆 {{ t('challenge.badge') }}</span>
+                </p>
                 <p class="streak">{{ t('habits.streakDays', { n: habit.streak }) }}</p>
               </div>
               <button
@@ -319,11 +334,21 @@
 
       <div v-if="habitToDelete" class="modal-overlay" @click="habitToDelete = null">
         <div class="modal" @click.stop>
-          <p class="modal-title">{{ t('habits.deleteTitle') }}</p>
-          <p class="modal-desc">{{ t('habits.deleteDesc', { name: habitToDelete.name }) }}</p>
+          <!-- Привычка челленджа: удалить её — значит выйти из челленджа (а
+               создателю — удалить челлендж у всех). -->
+          <template v-if="habitToDelete.challengeId">
+            <p class="modal-title">{{ t('challenge.deleteHabitTitle') }}</p>
+            <p class="modal-desc">{{ deleteChallengeText }}</p>
+          </template>
+          <template v-else>
+            <p class="modal-title">{{ t('habits.deleteTitle') }}</p>
+            <p class="modal-desc">{{ t('habits.deleteDesc', { name: habitToDelete.name }) }}</p>
+          </template>
           <div class="modal-actions">
             <button class="modal-cancel" @click="habitToDelete = null">{{ t('common.cancel') }}</button>
-            <button class="modal-confirm" @click="deleteHabit">{{ t('common.delete') }}</button>
+            <button class="modal-confirm" :disabled="deleting" @click="deleteHabit">
+              {{ habitToDelete.challengeId ? t('challenge.deleteHabitConfirm') : t('common.delete') }}
+            </button>
           </div>
         </div>
       </div>
@@ -362,8 +387,9 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
+import { useChallengesStore } from '../stores/challenges'
 import { usePairsStore } from '../stores/pairs'
 import { useFriendsStore } from '../stores/friends'
 import { setupNotifications } from '../composables/useNotifications'
@@ -375,12 +401,16 @@ import { antiScrollSupported } from '../composables/useAntiScroll'
 import { Trash2, Eye, Lock, House, X } from 'lucide-vue-next'
 import ProgressChart from '../components/ProgressChart.vue'
 import PairHabits from '../components/PairHabits.vue'
+import ChallengesTab from '../components/ChallengesTab.vue'
 
 const router = useRouter()
 const store = useHabitsStore()
 const pairsStore = usePairsStore()
 const friends = useFriendsStore()
-const activeTab = ref('habits')
+const route = useRoute()
+const challenges = useChallengesStore()
+// ?tab=challenges — сюда возвращают после выхода из челленджа.
+const activeTab = ref(['challenges', 'progress'].includes(route.query.tab) ? route.query.tab : 'habits')
 
 // Парная привычка
 const pairMode = ref(false)
@@ -401,6 +431,7 @@ useScreenRefresh(() => {
   store.refresh()
   pairsStore.fetchPairs()
   friends.fetchFriends()
+  challenges.fetchMine()
 })
 
 // Подхват друга, выбранного на экране «Друзья» («Создать общую привычку»).
@@ -534,8 +565,28 @@ async function addHabit() {
 function confirmDelete(habit) {
   habitToDelete.value = habit
 }
-function deleteHabit() {
-  store.removeHabit(habitToDelete.value.id)
+
+const deleting = ref(false)
+const deleteChallengeText = computed(() => {
+  const c = challenges.byHabit(habitToDelete.value?.id)
+  const title = c?.title || habitToDelete.value?.name
+  return c?.role === 'owner'
+    ? t('challenge.deleteHabitOwnerDesc', { title })
+    : t('challenge.deleteHabitDesc', { title })
+})
+
+async function deleteHabit() {
+  const habit = habitToDelete.value
+  if (habit.challengeId) {
+    // Сначала выйти из челленджа (создатель — удалить его), потом удалить
+    // уже отвязанную привычку.
+    deleting.value = true
+    const c = challenges.byHabit(habit.id)
+    const res = c?.role === 'owner' ? await challenges.remove(habit.challengeId) : await challenges.leave(habit.challengeId)
+    deleting.value = false
+    if (!res.ok) return
+  }
+  store.removeHabit(habit.id)
   habitToDelete.value = null
 }
 
@@ -664,6 +715,18 @@ function habitProgress(count) {
   font-weight: 500;
   color: var(--strong);
   margin: 0;
+}
+/* Привычка группового челленджа. */
+.ch-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.16);
+  color: #a98bff;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 2px;
 }
 .duration,
 .streak {
