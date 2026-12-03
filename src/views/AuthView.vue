@@ -61,6 +61,7 @@ import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { supabase } from '../lib/supabase'
 import { useHabitsStore } from '../stores/habits'
+import { useChallengesStore } from '../stores/challenges'
 import { logLoginEvent } from '../lib/loginEvents'
 import logoUrl from '@/assets/logo-wordmark.png'
 import LangSwitch from '../components/LangSwitch.vue'
@@ -70,10 +71,12 @@ const route = useRoute()
 const store = useHabitsStore()
 
 // Куда вернуть после входа. Принимаем только экран перехвата: произвольный
-// адрес из ссылки превратил бы вход в открытый редирект.
+// адрес из ссылки превратил бы вход в открытый редирект. Иначе — превью
+// челленджа, если человек пришёл по приглашению, или главная.
 function afterLoginPath() {
   const r = route.query.redirect
-  return typeof r === 'string' && r.startsWith('/wake') ? r : '/'
+  if (typeof r === 'string' && r.startsWith('/wake')) return r
+  return useChallengesStore().pendingPath() || '/'
 }
 
 const email = ref('')

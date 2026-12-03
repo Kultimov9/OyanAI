@@ -8,7 +8,9 @@ import { challengeToday, errorKey } from '../lib/challenges'
 //
 // Код из ссылки-приглашения, пришедший до входа и онбординга, лежит в
 // localStorage: после онбординга экран «Тебя пригласили?» подставит его сам.
-const PENDING_KEY = 'oyan-pending-challenge'
+// Код приглашения, открытого без входа: ссылка, deep link или /c/CODE.
+// Живёт до показа превью — после входа, регистрации и онбординга.
+const PENDING_KEY = 'pendingChallengeCode'
 
 // Realtime-каналы экранов челленджей живут вне state.
 const channels = new Map()
@@ -71,7 +73,6 @@ export const useChallengesStore = defineStore('challenges', {
           members_count: data.members,
         })
       }
-      this.clearPendingCode()
       await this.afterChange()
       return { ok: true, ...data }
     },
@@ -213,6 +214,13 @@ export const useChallengesStore = defineStore('challenges', {
       } catch {
         return ''
       }
+    },
+
+    // Куда вести после входа или онбординга, если ждёт приглашение; иначе ''.
+    // Единая точка для входа в существующий аккаунт и для новой регистрации.
+    pendingPath() {
+      const code = this.pendingCode()
+      return code ? `/c/${code}?src=link` : ''
     },
 
     clearPendingCode() {

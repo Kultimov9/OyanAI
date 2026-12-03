@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
+import { useChallengesStore } from '../stores/challenges'
+import { normalizeCode } from '../lib/challenges'
 import { supabase } from '../lib/supabase'
 import HomeView from '../views/HomeView.vue'
 import TimerView from '../views/TimerView.vue'
@@ -48,6 +50,15 @@ const router = createRouter({
   routes,
 })
 
+// Приглашение в челлендж, которое сейчас не открыть (нет входа или впереди
+// онбординг): запоминаем код — превью откроется сразу после входа,
+// регистрации или онбординга (см. challenges.pendingPath).
+function rememberInvite(to) {
+  const m = to.path.match(/^\/c\/([^/]+)/)
+  const code = m ? normalizeCode(decodeURIComponent(m[1])) : ''
+  if (code) useChallengesStore().savePendingCode(code)
+}
+
 router.beforeEach(async (to) => {
   const store = useHabitsStore()
 
@@ -56,6 +67,7 @@ router.beforeEach(async (to) => {
   } = await supabase.auth.getSession()
 
   if (!session && to.path !== '/auth') {
+    rememberInvite(to)
     // Перехват открыт без входа: после авторизации вернём на тот же экран
     // с тем же приложением, иначе смысл перехвата теряется.
     if (to.path === '/wake') return { path: '/auth', query: { redirect: to.fullPath } }
@@ -81,6 +93,7 @@ router.beforeEach(async (to) => {
 
     const needsOnboarding = store.habits.length === 0 && !store.onboarded
     if (needsOnboarding && to.path !== '/onboarding') {
+      rememberInvite(to)
       return '/onboarding'
     }
 

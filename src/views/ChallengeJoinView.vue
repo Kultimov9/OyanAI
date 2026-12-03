@@ -105,13 +105,6 @@ const busy = ref(false)
 const joinError = ref('')
 const joined = ref(null)
 
-// После онбординга: если человек пришёл по ссылке ещё до входа, код уже есть —
-// сразу показываем приглашение, без вопроса.
-if (!code.value && fromOnboarding.value) {
-  const pending = store.pendingCode()
-  if (pending) router.replace(`/c/${pending}?src=link`)
-}
-
 async function load() {
   if (!code.value) return
   loading.value = true
@@ -120,6 +113,9 @@ async function load() {
   store.fetchLimits()
   const res = await store.preview(code.value, source.value)
   loading.value = false
+  // Отложенное приглашение показано (или код оказался негодным) — больше не
+  // открываем его после входа. Сбой сети (generic) — код оставляем.
+  if (store.pendingCode() === code.value && res.error !== 'challenge.errors.generic') store.clearPendingCode()
   if (!res.ok) {
     error.value = res.error
     return

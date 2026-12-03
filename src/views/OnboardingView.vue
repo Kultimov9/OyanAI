@@ -72,6 +72,7 @@ import { logEvent } from '../composables/useAnalytics'
 import { requestPushPermission } from '../composables/usePush'
 import { t } from '../i18n'
 import LangSwitch from '../components/LangSwitch.vue'
+import { useChallengesStore } from '../stores/challenges'
 
 const router = useRouter()
 const store = useHabitsStore()
@@ -119,8 +120,7 @@ async function finish() {
     }
     logEvent('onboarding_completed', { count: selectedHabits.value.length })
     await store.setOnboarded()
-    // Следом — «Тебя пригласили? Введи код» (можно пропустить).
-    router.replace('/c?onboarding=1')
+    afterOnboarding()
     // Момент для системного диалога: привычки уже созданы, ценность напоминаний
     // понятна. iOS показывает его один раз за установку. Не ждём ответа: если
     // промис плагина не вернётся, человек не должен застрять на этом экране.
@@ -130,6 +130,12 @@ async function finish() {
   }
 }
 
+// Пришёл по приглашению — сразу превью челленджа (тот же механизм, что после
+// входа). Иначе — «Тебя пригласили? Введи код» (можно пропустить).
+function afterOnboarding() {
+  router.replace(useChallengesStore().pendingPath() || '/c?onboarding=1')
+}
+
 // Пропустить онбординг: без создания привычек, сразу на главную.
 async function skipOnboarding() {
   if (busy.value) return
@@ -137,8 +143,7 @@ async function skipOnboarding() {
   try {
     logEvent('onboarding_skipped', { count: selectedHabits.value.length })
     await store.setOnboarded()
-    // Следом — «Тебя пригласили? Введи код» (можно пропустить).
-    router.replace('/c?onboarding=1')
+    afterOnboarding()
   } finally {
     busy.value = false
   }

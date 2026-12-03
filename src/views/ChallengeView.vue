@@ -1,11 +1,20 @@
 <template>
-  <div class="challenge-view">
+  <div class="challenge-view" v-on="ptr.handlers">
     <div class="page-header">
       <button class="back-btn" @click="goBack">{{ t('common.back') }}</button>
       <span />
       <button v-if="c" class="menu-btn" :aria-label="t('moderation.actions')" @click="menuOpen = true">
         <MoreHorizontal :size="22" />
       </button>
+    </div>
+    <!-- Pull-to-refresh: снятая кем-то отметка приходит только перечитыванием. -->
+    <div class="ptr" :style="{ height: `${ptr.refreshing.value ? 44 : ptr.pull.value}px` }">
+      <RefreshCw
+        :size="20"
+        class="ptr-icon"
+        :class="{ spin: ptr.refreshing.value }"
+        :style="{ transform: `rotate(${ptr.pull.value * 4}deg)`, opacity: ptr.refreshing.value ? 1 : ptr.pull.value / 56 }"
+      />
     </div>
 
     <p v-if="error" class="error">{{ errorText(error, store.limits) }}</p>
@@ -120,11 +129,13 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { MoreHorizontal } from 'lucide-vue-next'
+import { MoreHorizontal, RefreshCw } from 'lucide-vue-next'
+import { App as CapApp } from '@capacitor/app'
 import UserActions from '../components/UserActions.vue'
 import { useChallengesStore } from '../stores/challenges'
 import { useHabitsStore } from '../stores/habits'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
+import { usePullToRefresh } from '../composables/usePullToRefresh'
 import { statusPill } from '../composables/uiState'
 import { statusText, doneText, isStarted, shareChallenge, errorText } from '../composables/challengeText'
 import { t } from '../i18n'
@@ -163,15 +174,33 @@ function reloadSoon() {
   reloadTimer = setTimeout(load, 1000)
 }
 
+// Realtime присылает только новые отметки: снятую (DELETE) он не отдаёт с
+// фильтром по челленджу. Поэтому данные перечитываем сами — при входе на
+// экран, при возврате в приложение и по pull-to-refresh.
+const ptr = usePullToRefresh(load)
+
+function onVisible() {
+  if (document.visibilityState === 'visible') reloadSoon()
+}
+let appStateSub = null
+
 onMounted(async () => {
-  await load()
   store.subscribe(id.value, reloadSoon)
   store.fetchLimits()
+  document.addEventListener('visibilitychange', onVisible)
+  // В приложении visibilitychange срабатывает не всегда — слушаем и Capacitor.
+  // Оба события при возврате схлопываются в один запрос через reloadSoon.
+  appStateSub = await CapApp.addListener('appStateChange', ({ isActive }) => {
+    if (isActive) reloadSoon()
+  }).catch(() => null)
 })
 onUnmounted(() => {
   clearTimeout(reloadTimer)
   store.unsubscribe(id.value)
+  document.removeEventListener('visibilitychange', onVisible)
+  appStateSub?.remove()
 })
+// Вход на экран (в том числе возврат с таймера).
 useScreenRefresh(load)
 
 function goBack() {
@@ -261,6 +290,24 @@ async function runConfirm() {
 .challenge-view {
   min-height: 100vh;
   background: var(--bg);
+}
+.ptr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: height 0.2s;
+}
+.ptr-icon {
+  color: var(--text-2);
+}
+.ptr-icon.spin {
+  animation: ptr-spin 0.8s linear infinite;
+}
+@keyframes ptr-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .page-header {
   position: sticky;
