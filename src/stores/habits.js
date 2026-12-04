@@ -335,6 +335,7 @@ export const useHabitsStore = defineStore('habits', {
         ...(context !== 'anywhere' ? { context } : {}),
       })
       if (error) console.error('addHabit error:', error)
+      return id
     },
 
     async completeHabit(id) {

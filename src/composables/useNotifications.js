@@ -273,6 +273,36 @@ export async function notifyInfo(body) {
   }
 }
 
+// Напоминание в день старта челленджа, 9:00 по местному времени. id —
+// 400–449 по челленджу: повторный вызов для того же челленджа перезаписывает
+// своё, а не чужое. Нажатие открывает экран челленджа.
+const CH_START_FROM = 400
+const CH_START_RANGE = 50
+
+export async function scheduleChallengeStart({ id, title, start_date: start }) {
+  try {
+    const at = dayTime(start, '09:00')
+    if (!(at > new Date())) return
+    const permission = await LocalNotifications.requestPermissions()
+    if (permission.display !== 'granted') return
+    let hash = 0
+    for (const ch of String(id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: CH_START_FROM + (hash % CH_START_RANGE),
+          title: 'Oyan 🔥',
+          body: t('notify.challengeStart', { title }),
+          schedule: { at, allowWhileIdle: true },
+          extra: { screen: 'challenge', challengeId: id },
+        },
+      ],
+    })
+  } catch (e) {
+    console.log('scheduleChallengeStart error:', e)
+  }
+}
+
 // Разовое вечернее напоминание. Если 20:00 ещё впереди — ставим на 20:00 сегодня.
 // Если уже позже (нажали вечером) — НЕ переносим на завтра, а напоминаем через 2 часа,
 // чтобы напоминание пришло этим же вечером. Возвращаем время, на которое поставили.

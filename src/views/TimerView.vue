@@ -1,6 +1,6 @@
 <template>
   <div class="timer-view">
-    <button class="back-btn" @click="router.back()">{{ t('common.back') }}</button>
+    <button class="back-btn" @click="back">{{ t('common.back') }}</button>
 
     <div class="habit-info">
       <span class="habit-emoji">{{ habit?.emoji }}</span>
@@ -77,8 +77,13 @@ const overrideMinutes = computed(() => {
 // Уменьшенная планка короче самой привычки (анти-скролл и пуши-возвращения
 // дают 5 минут на 19-минутный «Подкаст»). Досидев её, человек может продолжить
 // до обычной длительности — тогда таймер считает уже от полной.
+// Первое выполнение из онбординга (?from=first): 2-минутная планка без
+// предложения досидеть, после неё — экран «Готово. День 1».
+const firstRun = computed(() => route.query.from === 'first')
+
 const canExtend = computed(
-  () => overrideMinutes.value != null && overrideMinutes.value < (habit.value?.duration || 0),
+  () =>
+    !firstRun.value && overrideMinutes.value != null && overrideMinutes.value < (habit.value?.duration || 0),
 )
 const extended = ref(false)
 // Экран выбора «продолжить / хватит» сразу после укороченного таймера.
@@ -104,7 +109,12 @@ onMounted(() => {
   markReengageOpened()
 
   const saved = store.activeTimer
-  if (!saved || saved.habitId !== route.params.id) return
+  if (!saved || saved.habitId !== route.params.id) {
+    // «Начать — 2 минуты» уже нажато на экране первого выполнения — второй
+    // «Старт» не просим.
+    if (firstRun.value && habit.value) start()
+    return
+  }
   if (new Date(saved.startedAt).toDateString() !== new Date().toDateString()) {
     store.activeTimer = null
     return
@@ -157,6 +167,8 @@ function start() {
     startedAt: startTime,
     elapsedBefore: 0,
     running: true,
+    // Первое нажатие «Старт» — для onboarding_first_run_completed {seconds}.
+    firstAt: startTime,
   }
   logEvent('timer_started', { habitId: route.params.id, name: habit.value?.name })
   tick()
@@ -204,6 +216,7 @@ function markReengageOpened() {
 
 function complete() {
   if (extended.value) return finishExtended()
+  const firstAt = store.activeTimer?.firstAt
   store.activeTimer = null
   logEvent('timer_completed', { habitId: route.params.id, name: habit.value?.name })
   // Человек не просто открыл пуш, а досидел таймер — самый ценный сигнал.
@@ -222,7 +235,16 @@ function complete() {
       minutes: overrideMinutes.value,
     })
   }
+  // Тот же путь, что у обычного выполнения: серия, чекин челленджа, пуши.
   store.completeHabit(habit.value.id)
+  if (firstRun.value) {
+    logEvent('onboarding_first_run_completed', {
+      habitId: route.params.id,
+      seconds: firstAt ? Math.round((Date.now() - firstAt) / 1000) : totalSeconds.value,
+    })
+    router.replace(`/first-run?habit=${encodeURIComponent(route.params.id)}&done=1`)
+    return
+  }
   // Привычка засчитана в любом случае. Если она длиннее планки — предлагаем
   // досидеть: таймер встаёт на паузу на остатке полной длительности.
   if (canExtend.value) {
@@ -285,10 +307,28 @@ function postpone() {
   disableWakeLock()
   store.activeTimer = null
   logEvent('timer_abandoned', { habitId: route.params.id, name: habit.value?.name, reason: 'postpone' })
+  if (firstRun.value) logFirstRunAbandoned()
+  router.replace('/')
+}
+
+// Первое выполнение прервано — без упрёков на главную, где «Начать» уже есть.
+function logFirstRunAbandoned() {
+  logEvent('onboarding_first_run_skipped', { habitId: route.params.id, reason: 'abandoned' })
+}
+
+function back() {
+  if (!firstRun.value) return router.back()
+  clearInterval(interval)
+  disableWakeLock()
+  store.activeTimer = null
+  logFirstRunAbandoned()
   router.replace('/')
 }
 
 function skip() {
+  // В первом выполнении «Пропустить» = прервать: день не помечаем пропущенным,
+  // иначе с главной исчезнет кнопка «Начать прямо сейчас».
+  if (firstRun.value) return back()
   clearInterval(interval)
   disableWakeLock()
   store.activeTimer = null

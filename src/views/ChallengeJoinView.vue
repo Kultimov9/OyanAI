@@ -24,7 +24,7 @@
           @keydown.enter="openCode"
         />
         <button class="primary" :disabled="!normalizeCode(typed)" @click="openCode">{{ t('challenge.continue') }}</button>
-        <button v-if="fromOnboarding" class="quiet" @click="router.replace('/')">{{ t('challenge.skip') }}</button>
+        <button v-if="fromOnboarding" class="quiet" @click="skipToFirstRun">{{ t('challenge.skip') }}</button>
       </template>
 
       <!-- 2. Вступили: если челлендж уже идёт — первая отметка прямо сейчас. -->
@@ -55,7 +55,10 @@
         <p v-if="loading" class="text center-text">{{ t('friendProfile.loading') }}</p>
         <div v-else-if="error" class="card center">
           <p class="text">{{ errorText(error, store.limits) }}</p>
-          <button class="quiet" @click="router.replace('/c')">{{ t('challenge.codeTitle') }}</button>
+          <button class="quiet" @click="router.replace(fromOnboarding ? '/c?onboarding=1' : '/c')">
+            {{ t('challenge.codeTitle') }}
+          </button>
+          <button v-if="fromOnboarding" class="quiet" @click="skipToFirstRun">{{ t('challenge.skip') }}</button>
         </div>
         <div v-else-if="preview" class="card center">
           <span class="emoji">{{ preview.emoji }}</span>
@@ -74,6 +77,7 @@
           <button v-else class="primary" :disabled="busy" @click="join">
             {{ busy ? t('challenge.joining') : t('challenge.join') }}
           </button>
+          <button v-if="fromOnboarding" class="quiet" @click="skipToFirstRun">{{ t('challenge.skip') }}</button>
         </div>
       </template>
     </div>
@@ -87,6 +91,7 @@ import { useChallengesStore } from '../stores/challenges'
 import { errorText, startText } from '../composables/challengeText'
 import { normalizeCode, challengeDay } from '../lib/challenges'
 import { t, plural, formatDay } from '../i18n'
+import { firstRunPath, TRY_PATH } from '../lib/firstRun'
 
 const route = useRoute()
 const router = useRouter()
@@ -132,7 +137,7 @@ const whenText = computed(() => {
 
 function openCode() {
   const c = normalizeCode(typed.value)
-  if (c) router.replace(`/c/${c}?src=code`)
+  if (c) router.replace(`/c/${c}?src=code${fromOnboarding.value ? '&onboarding=1' : ''}`)
 }
 
 async function join() {
@@ -144,7 +149,19 @@ async function join() {
     joinError.value = res.error
     return
   }
+  // Из онбординга: челлендж идёт — первое выполнение его привычки; ещё не
+  // начался — «Старт {дата}. Напомним», а оттуда к своей привычке.
+  if (fromOnboarding.value) {
+    router.replace(res.started ? firstRunPath(res.habit_id) : `/first-run?soon=${res.challenge_id}`)
+    return
+  }
   joined.value = res
+}
+
+// Онбординг: приглашения нет или оно не нужно — дальше по обычному пути:
+// первое выполнение своей привычки, а без привычек — «Попробуй прямо сейчас».
+function skipToFirstRun() {
+  router.replace(firstRunPath('', TRY_PATH))
 }
 
 function goBack() {

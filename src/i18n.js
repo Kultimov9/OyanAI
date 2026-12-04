@@ -612,6 +612,7 @@ export const messages = {
     },
     // Жергілікті хабарламалар: таңғы, кешкі, достың түрткісі және кешкі еске салу.
     notify: {
+      challengeStart: 'Бүгін «{title}» челленджі басталады. Дәл қазір баста 🔥',
       morningTitle: 'Қайырлы таң 👋',
       morningBody: 'Бір кішкентай іс күніңді өзгертеді. Дәл қазір баста.',
       eveningTitle: 'Күнің қалай өтті? 💬',
@@ -647,6 +648,24 @@ export const messages = {
       alreadyRegistered: 'Бұл email тіркелген. Кіріп көр.',
       confirmSent: '{email} мекенжайына хат жібердік. Сілтеме арқылы поштаңды растап, содан соң кір.',
       generic: 'Бірдеңе дұрыс болмады',
+    },
+    firstRun: {
+      label: 'Бірінші қадам',
+      title: 'Бірінші рет дәл қазір жаса',
+      text: 'Тек {n} {word}. Қаласаң — ертерек тоқтайсың.',
+      start: 'Бастау — {n} {word}',
+      minuteWord: ['минут'],
+      later: 'Кейін',
+      haveCode: 'Челлендж коды бар ма?',
+      tryTitle: 'Дәл қазір байқап көр — 2 минут',
+      tryText: 'Қысқа жаттығу — және бірінші күн есепке алынды.',
+      tryStart: 'Бастау',
+      soonTitle: 'Старт — {date}',
+      soonText: 'Сол күні еске саламыз.',
+      continue: 'Жалғастыру',
+      doneTitle: 'Дайын. 1-күн 🔥',
+      doneText: 'Бірінші рет — ең қиыны, ол артта қалды. Ертең — 2-күн.',
+      home: 'Басты бетке',
     },
     onboarding: {
       title1: 'Кішіден баста',
@@ -1272,6 +1291,7 @@ export const messages = {
     // Локальные уведомления: утреннее, вечернее, подталкивание друга и
     // вечернее напоминание о привычке.
     notify: {
+      challengeStart: 'Сегодня старт челленджа «{title}». Начни прямо сейчас 🔥',
       morningTitle: 'Доброе утро 👋',
       morningBody: 'Одно маленькое дело изменит твой день. Начни прямо сейчас.',
       eveningTitle: 'Как прошёл день? 💬',
@@ -1307,6 +1327,24 @@ export const messages = {
       alreadyRegistered: 'Этот email уже зарегистрирован. Попробуй войти.',
       confirmSent: 'Мы отправили письмо на {email}. Подтверди почту по ссылке, затем войди.',
       generic: 'Что-то пошло не так',
+    },
+    firstRun: {
+      label: 'Первый шаг',
+      title: 'Сделай первый раз прямо сейчас',
+      text: 'Всего {n} {word}. Можно остановиться раньше.',
+      start: 'Начать — {n} {word}',
+      minuteWord: ['минута', 'минуты', 'минут'],
+      later: 'Позже',
+      haveCode: 'Есть код челленджа?',
+      tryTitle: 'Попробуй прямо сейчас — 2 минуты',
+      tryText: 'Короткая разминка — и первый день уже засчитан.',
+      tryStart: 'Начать',
+      soonTitle: 'Старт {date}',
+      soonText: 'Напомним в этот день.',
+      continue: 'Продолжить',
+      doneTitle: 'Готово. День 1 🔥',
+      doneText: 'Первый раз — самый трудный, и он позади. Завтра — день 2.',
+      home: 'На главную',
     },
     onboarding: {
       title1: 'Начни с малого',
@@ -1951,6 +1989,7 @@ export const messages = {
     // Локальные уведомления: утреннее, вечернее, подталкивание друга и
     // вечернее напоминание о привычке.
     notify: {
+      challengeStart: '“{title}” starts today. Start right now 🔥',
       morningTitle: 'Good morning 👋',
       morningBody: 'One small step can change your day. Start now.',
       eveningTitle: 'How was your day? 💬',
@@ -1986,6 +2025,24 @@ export const messages = {
       alreadyRegistered: 'This email is already registered. Try logging in.',
       confirmSent: 'We’ve sent an email to {email}. Confirm your address with the link, then log in.',
       generic: 'Something went wrong',
+    },
+    firstRun: {
+      label: 'First step',
+      title: 'Do it for the first time right now',
+      text: 'Just {n} {word}. You can stop earlier.',
+      start: 'Start — {n} {word}',
+      minuteWord: ['minute', 'minutes'],
+      later: 'Later',
+      haveCode: 'Have a challenge code?',
+      tryTitle: 'Try it right now — 2 minutes',
+      tryText: 'A short warm-up, and day one is already counted.',
+      tryStart: 'Start',
+      soonTitle: 'Starts {date}',
+      soonText: 'We’ll remind you that day.',
+      continue: 'Continue',
+      doneTitle: 'Done. Day 1 🔥',
+      doneText: 'The first time is the hardest, and it’s behind you. Tomorrow is day 2.',
+      home: 'Go to home',
     },
     onboarding: {
       title1: 'Start small',

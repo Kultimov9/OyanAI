@@ -73,6 +73,7 @@ import { requestPushPermission } from '../composables/usePush'
 import { t } from '../i18n'
 import LangSwitch from '../components/LangSwitch.vue'
 import { useChallengesStore } from '../stores/challenges'
+import { rememberFirstRunHabit, clearFirstRun, firstRunPath, shortestHabitId, TRY_PATH } from '../lib/firstRun'
 
 const router = useRouter()
 const store = useHabitsStore()
@@ -115,9 +116,12 @@ async function finish() {
   if (busy.value) return
   busy.value = true
   try {
+    const created = []
     for (const h of selectedHabits.value) {
-      await store.addHabit(h.name, h.emoji, h.duration)
+      created.push({ id: await store.addHabit(h.name, h.emoji, h.duration), duration: h.duration })
     }
+    // Сделать сразу предложим самую короткую — первый раз должен быть лёгким.
+    rememberFirstRunHabit(shortestHabitId(created))
     logEvent('onboarding_completed', { count: selectedHabits.value.length })
     await store.setOnboarded()
     afterOnboarding()
@@ -131,9 +135,13 @@ async function finish() {
 }
 
 // Пришёл по приглашению — сразу превью челленджа (тот же механизм, что после
-// входа). Иначе — «Тебя пригласили? Введи код» (можно пропустить).
+// входа); метка onboarding=1 доводит оттуда до первого выполнения. Иначе —
+// «Сделай первый раз» со своей привычкой, а без привычек — «Попробуй прямо
+// сейчас» (официальный челлендж или разминка). Код челленджа — ссылкой там же.
 function afterOnboarding() {
-  router.replace(useChallengesStore().pendingPath() || '/c?onboarding=1')
+  const invite = useChallengesStore().pendingPath()
+  if (invite) return router.replace(`${invite}&onboarding=1`)
+  router.replace(firstRunPath('', TRY_PATH))
 }
 
 // Пропустить онбординг: без создания привычек, сразу на главную.
@@ -142,6 +150,7 @@ async function skipOnboarding() {
   busy.value = true
   try {
     logEvent('onboarding_skipped', { count: selectedHabits.value.length })
+    clearFirstRun()
     await store.setOnboarded()
     afterOnboarding()
   } finally {

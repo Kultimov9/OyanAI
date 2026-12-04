@@ -51,6 +51,14 @@ function syncStatusBar() {
   }
 }
 
+// Всегда-тёмный экран красит и фон страницы: на широких iPhone (440pt при
+// .app до 430px) по краям видна полоска фона <html> — при светлой теме она
+// была светлой вокруг тёмного входа.
+function syncDarkScreen() {
+  document.documentElement.classList.toggle('dark-screen', darkScreen.value)
+  syncStatusBar()
+}
+
 function apply() {
   document.documentElement.dataset.theme = theme.value
   syncStatusBar()
@@ -71,5 +79,5 @@ export function setTheme(choice) {
 export function initTheme() {
   apply()
   watch(theme, apply)
-  watch(darkScreen, syncStatusBar)
+  watch(darkScreen, syncDarkScreen)
 }

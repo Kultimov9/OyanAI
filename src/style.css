@@ -104,6 +104,14 @@
   --chart-fill-2: rgba(115, 109, 100, 0.1);
 }
 
+/* Вход, онбординг, просмотр фото — тёмные при любой теме; полоски по краям
+   (экран шире 430px) должны быть того же цвета. См. useTheme.syncDarkScreen. */
+html.dark-screen,
+html.dark-screen body,
+html.dark-screen .app {
+  background: #0a0a0a;
+}
+
 html {
   overscroll-behavior: none;
   overflow: hidden;

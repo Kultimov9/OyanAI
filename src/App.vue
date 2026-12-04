@@ -63,7 +63,7 @@ const RESUME_THROTTLE_MS = 30_000
 // проверяется префиксом, а не точным совпадением.
 const hideNav = computed(
   () =>
-    ['/onboarding', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week', '/c'].includes(route.path) ||
+    ['/onboarding', '/first-run', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week', '/c'].includes(route.path) ||
     route.path.startsWith('/friend/') ||
     route.path.startsWith('/challenge/') ||
     route.path.startsWith('/c/'),
@@ -134,12 +134,14 @@ LocalNotifications.addListener('localNotificationActionPerformed', ({ notificati
   else if (extra.screen === 'tasks') {
     logEvent('task_reminder_opened')
     router.push('/tasks')
+  } else if (extra.screen === 'challenge' && extra.challengeId) {
+    router.push(`/challenge/${extra.challengeId}`)
   }
 })
 
 // Приглашение в челлендж: oyan://join?c=CODE или https://oyan-app.netlify.app/c/CODE.
-// Код запоминаем: если человек ещё не вошёл, после онбординга экран «Тебя
-// пригласили?» откроет приглашение сам.
+// Код запоминаем: если человек ещё не вошёл, превью откроется само после
+// входа или онбординга (challenges.pendingPath).
 function routeChallenge(url) {
   const m = url.match(/[?&]c=([A-Za-z0-9]+)/) || url.match(/\/c\/([A-Za-z0-9]+)/)
   if (!m) return false
