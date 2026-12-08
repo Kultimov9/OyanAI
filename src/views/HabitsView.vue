@@ -271,6 +271,8 @@
       </template>
 
       <template v-if="activeTab === 'progress'">
+        <!-- Главная метрика — дисциплина за 30 дней; серии и счётчики ниже. -->
+        <DisciplineCard large class="discipline-progress" />
         <div class="stats-grid">
           <div class="stat-card">
             <p class="stat-num">{{ totalCompleted }}</p>
@@ -393,6 +395,7 @@ import { useChallengesStore } from '../stores/challenges'
 import { usePairsStore } from '../stores/pairs'
 import { useFriendsStore } from '../stores/friends'
 import { setupNotifications } from '../composables/useNotifications'
+import DisciplineCard from '../components/DisciplineCard.vue'
 import { shareInvite, copyText, inviteLink } from '../composables/share'
 import { pendingPairFriend } from '../composables/uiState'
 import { t } from '../i18n'

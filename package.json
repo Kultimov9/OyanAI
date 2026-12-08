@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . --fix",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "test": "node --experimental-strip-types --no-warnings --test supabase/functions/_shared/discipline.test.ts"
   },
   "dependencies": {
     "@capacitor-community/media": "^8.0.1",

@@ -52,6 +52,18 @@
       </h1>
     </div>
 
+    <DisciplineCard />
+
+    <!-- «Не пропусти дважды»: вчера пусто, сегодня ещё ничего. Кнопка — короткий
+         таймер самой короткой привычки; выполнение засчитает день, и баннер
+         исчезнет сам. -->
+    <div v-if="showTwice" class="twice">
+      <p class="twice-text">{{ t('discipline.twiceText') }}</p>
+      <button v-if="twiceHabit" class="twice-btn" @click="startTwice">
+        {{ t('discipline.twiceStart', { n: twiceMinutes, word: plural(twiceMinutes, 'discipline.minuteWord'), habit: twiceHabit.name }) }}
+      </button>
+    </div>
+
     <button v-if="startableHabits.length > 0" class="start-btn" @click="startFirst">
       {{ t('home.startNow') }}
     </button>
@@ -88,30 +100,6 @@
     </div>
     <AntiScrollSetup :open="antiScrollSetupOpen" @close="antiScrollSetupOpen = false" @done="antiScrollDone" />
     <ChallengeHomeCard />
-    <div
-      v-if="!noHabits"
-      class="challenge-card"
-      style="background: var(--surface-2); border: 1px solid var(--line-2)"
-    >
-      <p class="challenge-label">{{ t('home.compareLabel') }}</p>
-      <p class="challenge-text" style="color: var(--strong)">{{ yesterdayMessage }}</p>
-      <div class="challenge-bar-wrap" style="background: var(--line-2)">
-        <div
-          class="challenge-bar"
-          :style="{
-            width:
-              yesterdayStats.done === 0
-                ? '0%'
-                : `${Math.round((todayCompleted.length / yesterdayStats.total) * 100)}%`,
-          }"
-        />
-      </div>
-      <div style="display: flex; justify-content: space-between">
-        <p class="challenge-sub" style="color: var(--text-2)">{{ t('home.yesterday') }}: {{ yesterdayStats.done }}</p>
-        <p class="challenge-sub" style="color: var(--accent)">{{ t('home.today') }}: {{ todayCompleted.length }}</p>
-      </div>
-    </div>
-
     <div v-if="lastWeekStats" class="challenge-card">
       <p class="challenge-label">{{ t('home.challengeLabel') }}</p>
       <p class="challenge-text">
@@ -127,7 +115,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
@@ -139,6 +127,10 @@ import { noHabitsBannerHidden as noHabitsHidden } from '../composables/uiState'
 import logoUrl from '@/assets/logo-wordmark.png'
 import AntiScrollSetup from '../components/AntiScrollSetup.vue'
 import ChallengeHomeCard from '../components/ChallengeHomeCard.vue'
+import DisciplineCard from '../components/DisciplineCard.vue'
+import { shortestHabit, dayKey } from '../lib/discipline'
+import { firstRunMinutes } from '../lib/firstRun'
+import { logEvent } from '../composables/useAnalytics'
 import {
   antiScrollSupported,
   antiScrollConfigured,
@@ -171,6 +163,39 @@ function openAntiScroll() {
 function antiScrollDone() {
   antiScrollSetupOpen.value = false
   showAntiScrollAnnounce.value = false
+}
+
+// === Дисциплина: баннер «не пропусти дважды» ===
+const discipline = computed(() => store.discipline)
+const showTwice = computed(() => discipline.value.missed_yesterday && !discipline.value.done_today)
+const twiceHabit = computed(() => shortestHabit(store.habits))
+// 2 минуты или длительность привычки, если она короче — как в первом выполнении.
+const twiceMinutes = computed(() => firstRunMinutes(twiceHabit.value?.duration))
+
+// Показ баннера — одно событие в день, а не на каждый вход на главную.
+const TWICE_LOG_KEY = 'oyan-discipline-banner-logged'
+watch(
+  showTwice,
+  (shown) => {
+    if (!shown) return
+    const today = dayKey()
+    try {
+      if (localStorage.getItem(TWICE_LOG_KEY) === today) return
+      localStorage.setItem(TWICE_LOG_KEY, today)
+    } catch {
+      // без localStorage просто залогируем ещё раз
+    }
+    const d = discipline.value
+    logEvent('discipline_banner_shown', { pct: d.pct, done_days: d.done_days, eligible_days: d.eligible_days })
+  },
+  { immediate: true },
+)
+
+function startTwice() {
+  const h = twiceHabit.value
+  if (!h) return
+  logEvent('discipline_banner_started', { habit_id: h.id })
+  router.push(`/timer/${h.id}?min=${twiceMinutes.value}&from=discipline`)
 }
 
 // Данные могли измениться на другом устройстве — обновляем при каждом входе.
@@ -324,23 +349,6 @@ const lastWeekStats = computed(() => {
   const done = store.habits.filter((h) => h.completedDates.includes(date)).length
   if (done === 0) return null
   return { done, total: store.habits.length }
-})
-
-const yesterdayStats = computed(() => {
-  const d = new Date()
-  d.setDate(d.getDate() - 1)
-  const date = d.toISOString().split('T')[0]
-  const done = store.habits.filter((h) => h.completedDates.includes(date)).length
-  return { done, total: store.habits.length }
-})
-
-const yesterdayMessage = computed(() => {
-  const { done, total } = yesterdayStats.value
-  const todayDone = todayCompleted.value.length
-  if (done === 0) return t('home.yesterdayNone')
-  if (todayDone > done) return t('home.yesterdayBetter', { done, total })
-  if (todayDone === done && todayDone > 0) return t('home.yesterdaySame', { done, total })
-  return t('home.yesterdayWorse', { done, total })
 })
 
 const challengeProgress = computed(() => {
@@ -570,6 +578,37 @@ const challengeProgress = computed(() => {
   color: var(--text-2);
   cursor: pointer;
   margin-top: 8px;
+}
+.twice {
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.twice-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--strong);
+}
+.twice-btn {
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twice-btn:active {
+  transform: scale(0.98);
 }
 .announce {
   position: relative;

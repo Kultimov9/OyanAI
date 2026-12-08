@@ -88,7 +88,10 @@ function wrapItems(ctx, items, maxWidth, maxLines) {
 // card:
 //   title   — «Моя неделя»;
 //   range   — «3–9 ноября»;
-//   stats   — цифры { value, label }, первая — главная и рисуется крупнее;
+//   discipline — главная строка: { title: «Дисциплина недели», value: «5 из 7 дней»,
+//             dots: семь ячеек 'done' | 'missed' | 'today' | 'before_signup' };
+//             null — по-старому, главной становится первая цифра;
+//   stats   — цифры { value, label }; без discipline первая — главная и крупнее;
 //   note    — мелкая строка под цифрами или null;
 //   habits  — названия привычек или null (по умолчанию не показываем: бывают личные);
 //   tagline — что такое Oyan, одной строкой под словом oyan;
@@ -124,22 +127,52 @@ export function drawWeekCard(canvas, card) {
   // Цифры: главная крупно, остальные меньше, под ними — мелкая строка.
   // Строк бывает от одной до трёх, поэтому блок собирается по высоте и
   // встаёт по центру отведённого места; не помещается — сжимается целиком.
+  // Главная — дисциплина недели («5 из 7 дней» и семь точек), если она есть.
   const withHabits = Boolean(card.habits?.length)
   const areaTop = 740
   const areaBottom = withHabits ? 1360 : 1450
-  const GAP = 44
+  const disc = card.discipline || null
+  // С блоком дисциплины строк больше — промежутки чуть меньше.
+  const GAP = disc ? 34 : 44
+  // Блок дисциплины: подпись, «5 из 7 дней», ряд из семи точек.
+  const DISC = { label: 44, value: 124, dot: 20, step: 74 }
+  const discHeight = disc ? DISC.label * 1.6 + DISC.value * 0.78 + 40 + DISC.dot * 2 : 0
   // Базовая линия цифры — на 0.78 её кегля ниже верха строки.
   const rows = card.stats.map((s, i) => {
-    const num = i === 0 ? 220 : 132
-    const label = i === 0 ? 46 : 40
+    const main = i === 0 && !disc
+    const num = main ? 220 : disc ? 96 : 132
+    const label = main ? 46 : disc ? 34 : 40
     return { value: s.value, text: s.label, num, label, height: num * 0.78 + label * 1.5 }
   })
   const noteHeight = card.note ? 46 : 0
   const total =
-    rows.reduce((sum, r) => sum + r.height, 0) + GAP * (rows.length - 1) + (card.note ? GAP + noteHeight : 0)
+    (disc ? discHeight + (rows.length ? GAP : 0) : 0) +
+    rows.reduce((sum, r) => sum + r.height, 0) +
+    GAP * Math.max(0, rows.length - 1) +
+    (card.note ? GAP + noteHeight : 0)
   const k = Math.min(1, (areaBottom - areaTop) / total)
 
   let y = areaTop + (areaBottom - areaTop - total * k) / 2
+  if (disc) {
+    ctx.fillStyle = MUTED
+    ctx.font = font(500, DISC.label * k)
+    ctx.fillText(disc.title, cx, y + DISC.label * k)
+    const valueY = y + (DISC.label * 1.6 + DISC.value * 0.78) * k
+    ctx.fillStyle = CREAM
+    ctx.font = font(700, DISC.value * k)
+    ctx.fillText(disc.value, cx, valueY)
+    // Семь точек недели: засчитанный день — кремовая, пустой — тёмная.
+    const dotY = valueY + (40 + DISC.dot) * k
+    const n = disc.dots.length
+    for (let i = 0; i < n; i++) {
+      const x = cx + (i - (n - 1) / 2) * DISC.step * k
+      ctx.beginPath()
+      ctx.arc(x, dotY, DISC.dot * k, 0, Math.PI * 2)
+      ctx.fillStyle = disc.dots[i] === 'done' ? CREAM : disc.dots[i] === 'before_signup' ? '#1e1e1e' : '#3d3d39'
+      ctx.fill()
+    }
+    y += (discHeight + GAP) * k
+  }
   for (const r of rows) {
     ctx.fillStyle = CREAM
     ctx.font = font(700, r.num * k)

@@ -2,6 +2,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { useHabitsStore } from '../stores/habits'
 import { t, plural } from '../i18n'
 import { dayTime } from '../lib/dates'
+import { dayKey, shiftDay, shortestHabit, REMINDER_MAX_MIN } from '../lib/discipline'
 
 // Относится ли уведомление к привычке. Надёжный путь — поле habit из AI;
 // фолбэк — поиск названия в тексте. Для русских падежей («разминка» /
@@ -81,48 +82,18 @@ export async function setupNotifications() {
   // сгенерировалось меньше, чем вчера, лишнее вчерашнее иначе осталось бы
   // запланированным и приходило бы дальше.
   const aiIds = Array.from({ length: AI_ID_RANGE }, (_, i) => ({ id: AI_ID_FROM + i }))
-  await LocalNotifications.cancel({ notifications: [{ id: 1 }, { id: 2 }, ...aiIds] })
+  await LocalNotifications.cancel({ notifications: aiIds })
 
   const today = new Date().toISOString().split('T')[0]
   const doneToday = store.habits.filter((h) => h.completedDates.includes(today))
   // Старый фолбэк по тексту — для уведомлений без привязки к id вообще.
   const isAboutDoneHabit = (n) => doneToday.some((h) => mentionsHabit(n, h.name))
 
-  // Всё на сегодня сделано — напоминать не о чем. Планировщик вызывается при
-  // каждом открытии приложения, поэтому после выполнения последней привычки
-  // напоминания снимутся сами.
-  const allDone = store.habits.length > 0 && doneToday.length === store.habits.length
-
-  const morningHour = reminderHour(store.activeHour, store.notifications.morningHour)
-  const eveningHour = clampAwake(store.notifications.eveningHour)
+  // Утро и вечер — разовые на неделю вперёд, своя функция: её же зовут после
+  // каждого выполнения и при возврате в приложение.
+  await scheduleDailyReminders()
 
   const notifications = [
-    // Утреннее напоминание про привычки: не нужно, если на сегодня всё сделано.
-    ...(allDone
-      ? []
-      : [
-          {
-            id: 1,
-            title: t('notify.morningTitle'),
-            body: t('notify.morningBody'),
-            schedule: {
-              on: { hour: morningHour, minute: 0 },
-              repeats: true,
-              allowWhileIdle: true,
-            },
-          },
-        ]),
-    // Вечернее — про рефлексию, а не про привычки, поэтому остаётся всегда.
-    {
-      id: 2,
-      title: t('notify.eveningTitle'),
-      body: t('notify.eveningBody'),
-      schedule: {
-        on: { hour: eveningHour, minute: 0 },
-        repeats: true,
-        allowWhileIdle: true,
-      },
-    },
     // AI-тексты написаны про конкретный день («сегодня», «вчера», сегодняшние
     // привычки), поэтому планируем их один раз на сегодня. С повтором каждый
     // день в дни, когда Oyan не открывали, приходили бы вчерашние тексты.
@@ -144,9 +115,131 @@ export async function setupNotifications() {
   ]
 
   console.log('scheduling notifications:', JSON.stringify(notifications))
-  await LocalNotifications.schedule({ notifications })
+  if (notifications.length) await LocalNotifications.schedule({ notifications })
 
   await scheduleTaskReminders()
+  await logPending()
+}
+
+// === Утро и вечер: напоминания о дисциплине ===
+//
+// Раньше это были два повторяющихся уведомления (id 1 и 2). Повторяющееся
+// нельзя снять на один день, а вечернее не должно приходить, если день уже
+// засчитан. Поэтому — разовые на DAILY_DAYS дней вперёд; перепланируются при
+// каждом запуске, возврате в приложение и после каждого выполнения (все
+// выполнения происходят в приложении, так что состояние дня здесь известно).
+//
+// Текст строится при планировании: {habit} — самая короткая привычка,
+// {minutes} — её длительность, но не больше пяти. Варианты чередуются по дням.
+const LEGACY_IDS = [1, 2]
+const MORNING_ID = 500 // 500–506
+const EVENING_ID = 510 // 510–516
+const DAILY_DAYS = 7
+const DAY_MS = 86_400_000
+
+const dailyIds = () =>
+  [
+    ...LEGACY_IDS,
+    ...Array.from({ length: DAILY_DAYS }, (_, i) => MORNING_ID + i),
+    ...Array.from({ length: DAILY_DAYS }, (_, i) => EVENING_ID + i),
+  ].map((id) => ({ id }))
+
+// Вариант текста дня: один и тот же весь день, назавтра — следующий.
+const rotate = (day, len) => Math.floor(Date.parse(day + 'T00:00:00Z') / DAY_MS) % len
+
+// Вечер дня i (0 — сегодня) идёт в варианте «дважды», если перед ним ровно
+// один пустой день:
+//   сегодня — вчера не засчитано (то же условие, что у баннера на главной);
+//   завтра  — сегодня пока не засчитано, а вчера засчитано. Если пусты и
+//             вчера, и сегодня, завтра будет уже третий день, и «один пустой
+//             день — нормально» прозвучит неправдой.
+// Дальше вперёд — обычный вариант: любое выполнение перепланирует всё заново.
+export function eveningVariant(i, d) {
+  if (i === 0) return d.missed_yesterday ? 'twice' : 'generic'
+  if (i === 1) return !d.done_today && !d.missed_yesterday ? 'twice' : 'generic'
+  return 'generic'
+}
+
+function reminderText(kind, variant, day, habit) {
+  if (!habit) return t(`discipline.reminders.${kind}NoHabit`)
+  const list = variant === 'twice' ? 'twice' : kind
+  const texts = t(`discipline.reminders.${list}`)
+  const minutes = Math.min(REMINDER_MAX_MIN, habit.duration || REMINDER_MAX_MIN)
+  return t(`discipline.reminders.${list}.${rotate(day, texts.length)}`, { habit: habit.name, minutes })
+}
+
+export async function scheduleDailyReminders() {
+  const store = useHabitsStore()
+  try {
+    // Только проверка: перепланирование после выполнения не должно вызывать
+    // системный запрос разрешения. Спрашивает setupNotifications при запуске.
+    const { display } = await LocalNotifications.checkPermissions()
+    if (display !== 'granted') return
+    await LocalNotifications.cancel({ notifications: dailyIds() })
+    if (!store.userId) return
+
+    const today = dayKey()
+    const d = store.discipline
+    const habit = shortestHabit(store.habits)
+    const morningHour = reminderHour(store.activeHour, store.notifications.morningHour)
+    const eveningHour = clampAwake(store.notifications.eveningHour)
+    const now = new Date()
+
+    const notifications = []
+    for (let i = 0; i < DAILY_DAYS; i++) {
+      // Сегодня уже засчитано — ни утреннего, ни вечернего на сегодня.
+      if (i === 0 && d.done_today) continue
+      const day = shiftDay(today, i)
+      const at = (hour) => {
+        const x = new Date(now)
+        x.setDate(x.getDate() + i)
+        x.setHours(hour, 0, 0, 0)
+        return x
+      }
+      const morning = at(morningHour)
+      if (morning > now) {
+        notifications.push({
+          id: MORNING_ID + i,
+          title: 'Oyan',
+          body: reminderText('morning', 'generic', day, habit),
+          schedule: { at: morning, allowWhileIdle: true },
+          extra: { kind: 'morning', variant: 'generic' },
+        })
+      }
+      const evening = at(eveningHour)
+      if (evening > now) {
+        const variant = eveningVariant(i, d)
+        notifications.push({
+          id: EVENING_ID + i,
+          title: 'Oyan',
+          body: reminderText('evening', variant, day, habit),
+          schedule: { at: evening, allowWhileIdle: true },
+          extra: { kind: 'evening', variant },
+        })
+      }
+    }
+    if (notifications.length) await LocalNotifications.schedule({ notifications })
+    if (import.meta.env.DEV) await logPending()
+  } catch (e) {
+    console.log('scheduleDailyReminders error:', e)
+  }
+}
+
+// В dev-режиме — список запланированного: видно, что вечернее снялось после
+// выполнения и какой вариант текста стоит на завтра.
+async function logPending() {
+  if (!import.meta.env.DEV) return
+  try {
+    const { notifications } = await LocalNotifications.getPending()
+    console.log(
+      '[notifications] pending:',
+      notifications
+        .map((n) => `${n.id} ${n.schedule?.at ? new Date(n.schedule.at).toLocaleString() : ''} ${n.extra?.kind || ''}/${n.extra?.variant || ''} ${n.body}`)
+        .join('\n'),
+    )
+  } catch (e) {
+    console.log('getPending error:', e)
+  }
 }
 
 // Напоминания о задачах с датой: одно уведомление в запланированный день и

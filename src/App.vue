@@ -19,7 +19,7 @@ import NudgeToast from './components/NudgeToast.vue'
 import AppToast from './components/AppToast.vue'
 import StatusPill from './components/StatusPill.vue'
 import AvatarViewer from './components/AvatarViewer.vue'
-import { setupNotifications, notifyNudge, notifyInfo } from './composables/useNotifications'
+import { setupNotifications, scheduleDailyReminders, notifyNudge, notifyInfo } from './composables/useNotifications'
 import { generateNotifications } from './composables/useAI'
 import { initPush } from './composables/usePush'
 import { useHabitsStore } from './stores/habits'
@@ -130,6 +130,9 @@ function routeWake(url) {
 // Напоминание о задаче с датой ведёт на экран задач.
 LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
   const extra = notification?.extra || {}
+  // Утреннее и вечернее напоминания о дисциплине: какой вариант текста привёл
+  // человека в приложение.
+  if (extra.kind) logEvent('reminder_opened', { kind: extra.kind, variant: extra.variant || 'generic' })
   if (extra.wake) routeWake(extra.wake)
   else if (extra.screen === 'tasks') {
     logEvent('task_reminder_opened')
@@ -282,9 +285,13 @@ onMounted(async () => {
     let lastResumeFetch = Date.now()
     CapApp.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) return
+      // Напоминания перепланируем при каждом возврате: за время в фоне мог
+      // смениться день, и тогда «засчитано сегодня» и вариант «дважды» другие.
+      scheduleDailyReminders()
       if (Date.now() - lastResumeFetch < RESUME_THROTTLE_MS) return
       lastResumeFetch = Date.now()
-      store.refresh()
+      // Данные с другого устройства могли засчитать день — перепланируем ещё раз.
+      store.refresh().then(() => scheduleDailyReminders())
       pairs.fetchPairs()
       friends.fetchFriends()
     })

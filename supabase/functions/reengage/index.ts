@@ -3,6 +3,11 @@
 //
 // Порядок проверок выбран так, чтобы дорогие шаги (анализ привычек, запрос к
 // AI) выполнялись только для тех, кому пуш реально можно отправить.
+//
+// dry_run: { "dry_run": true, "user_id": "…", "lang"?: "ru" | "kk" | "en" } с тем
+// же секретом — проходит те же проверки для одного пользователя (без окна
+// отправки), считает текст и возвращает его. Ничего не отправляет и не пишет:
+// ни в push_log, ни в кэш AI-текстов. lang — проверить тексты на другом языке.
 
 import { admin, sendPush, checkSecret, json } from '../_shared/push.ts'
 import { dict, fill, langOf, plural } from '../_shared/i18n.ts'
@@ -77,6 +82,24 @@ function fallbackText(lang: string, name: string, idleDays: number, minutes: num
   })
 }
 
+type Pick = { habit: Habit; idleDays: number; best: number }
+
+// Привычки, к которым давно не возвращались: не новые, были выполнены хотя бы
+// дважды и простаивают не меньше MIN_IDLE_DAYS дней.
+function abandoned(habits: Habit[], now: Date, today: string): Pick[] {
+  return habits
+    .map((h) => {
+      const dates = (h.completed_dates || []).filter(Boolean).sort()
+      if (dates.length < MIN_PAST_COMPLETIONS) return null
+      if (daysBetween(now, new Date(h.created_at)) < MIN_HABIT_AGE_DAYS) return null
+      const last = new Date(dates[dates.length - 1] + 'T00:00:00Z')
+      const idleDays = daysBetween(new Date(today + 'T00:00:00Z'), last)
+      if (idleDays < MIN_IDLE_DAYS) return null
+      return { habit: h, idleDays, best: bestStreak(dates) }
+    })
+    .filter(Boolean) as Pick[]
+}
+
 async function aiText(ctx: {
   lang: string
   name: string
@@ -91,8 +114,10 @@ async function aiText(ctx: {
   const system = [
     'Ты пишешь короткое уведомление человеку, который сделал перерыв в привычке.',
     'Ты друг, а не надзиратель. НИКОГДА не упрекай и не стыди.',
-    'Не используй слова «забросил», «пропустил», «не смог», «сдался».',
+    'Не используй слова «забросил», «пропустил», «не смог», «сдался», «лень», «опять».',
     'Признай, что перерыв — это нормально, без драмы и без пафоса.',
+    'Главная мысль: возвращение после перерыва — это и есть дисциплина. Дисциплина — не сила воли, а маленькое дело каждый день.',
+    'Слово «дисциплина» можно использовать, но не обязательно. Из метафор допустимы только «маховик» и «маленькие дела».',
     'Предложи вернуться с уменьшенной планкой — ровно столько минут, сколько указано.',
     'Максимум 2 коротких предложения, до 120 символов.',
     `Пиши ${dict(ctx.lang).promptLang}, на «ты», без восклицательных знаков, без эмодзи.`,
@@ -195,11 +220,126 @@ async function cachedAiText(
   return text
 }
 
+// Проверка текста для одного пользователя. Те же шаги, что в обходе, но
+// причины пропуска собираются в would_skip, а текст считается всё равно —
+// чтобы его можно было прочитать. Если заброшенных привычек нет, для примера
+// берётся привычка с самым долгим простоем.
+async function dryRun(db: ReturnType<typeof admin>, now: Date, userId: string, langOverride?: string) {
+  const hour = localHour(now)
+  const today = localDate(now)
+  const wouldSkip: string[] = []
+  if (hour < HOUR_FROM || hour >= HOUR_TO) wouldSkip.push('outside_window')
+
+  const dayStart = new Date(Date.parse(today + 'T00:00:00Z') - TZ_OFFSET_HOURS * 3600_000)
+  const { count: opens } = await db
+    .from('login_events')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .gte('created_at', dayStart.toISOString())
+  if (opens && opens > 0) wouldSkip.push('opened_today')
+
+  const decision = await canSend(db, userId, 'reengage', dayStart.toISOString())
+  if (!decision.allow) wouldSkip.push(decision.reason)
+
+  const { data: log } = await db
+    .from('push_log')
+    .select('sent_at, opened')
+    .eq('user_id', userId)
+    .eq('type', 'reengage')
+    .order('sent_at', { ascending: false })
+    .limit(2)
+  const history = log || []
+  if (history.length) {
+    const sinceLast = daysBetween(now, new Date(history[0].sent_at))
+    if (sinceLast < MIN_DAYS_BETWEEN) wouldSkip.push('too_soon')
+    else if (history.length === 2 && !history[0].opened && !history[1].opened && sinceLast < PAUSE_DAYS_AFTER_IGNORED) {
+      wouldSkip.push('ignored_pause')
+    }
+  }
+
+  const { data: habits } = await db
+    .from('habits')
+    .select('id, name, duration, completed_dates, created_at')
+    .eq('user_id', userId)
+  const all = (habits || []) as Habit[]
+  const candidates = abandoned(all, now, today)
+  let pick: Pick | null = null
+  if (candidates.length) {
+    candidates.sort((a, b) => b.best - a.best)
+    pick = candidates[0]
+  } else {
+    wouldSkip.push('no_abandoned_habits')
+    // Пример для проверки текста: самый долгий простой (с последней отметки
+    // или с создания привычки), но не меньше MIN_IDLE_DAYS.
+    const sample = all
+      .map((h) => {
+        const dates = (h.completed_dates || []).filter(Boolean).sort()
+        const from = dates.length ? new Date(dates[dates.length - 1] + 'T00:00:00Z') : new Date(h.created_at)
+        const idle = daysBetween(new Date(today + 'T00:00:00Z'), from)
+        return { habit: h, idleDays: Math.max(MIN_IDLE_DAYS, idle), best: bestStreak(dates) }
+      })
+      .sort((a, b) => b.idleDays - a.idleDays)
+    pick = sample[0] || null
+  }
+  if (!pick) return json({ ok: true, dry_run: true, user_id: userId, would_send: false, would_skip: [...wouldSkip, 'no_habits'] })
+
+  const lang = langOverride || (await langOf(db, userId))
+  const minutes = halfDuration(pick.habit.duration)
+  const fallback = fallbackText(lang, pick.habit.name, pick.idleDays, minutes)
+  let ai: string | null = null
+  const consent = await hasAiConsent(db, userId)
+  if (consent) {
+    const weekAgo = new Date(now.getTime() - 7 * DAY_MS).toISOString().split('T')[0]
+    const { data: refl } = await db
+      .from('reflections')
+      .select('note, date')
+      .eq('user_id', userId)
+      .gte('date', weekAgo)
+      .order('date', { ascending: false })
+      .limit(1)
+    // Без кэша: dry_run ничего не пишет и всегда показывает свежий текст.
+    ai = await aiText({
+      lang,
+      name: pick.habit.name,
+      idleDays: pick.idleDays,
+      best: pick.best,
+      minutes,
+      reflection: refl?.[0]?.note || null,
+    })
+  }
+
+  return json({
+    ok: true,
+    dry_run: true,
+    user_id: userId,
+    lang,
+    would_send: wouldSkip.length === 0,
+    would_skip: wouldSkip,
+    habit: pick.habit.name,
+    idle_days: pick.idleDays,
+    minutes,
+    ai_consent: consent,
+    text: ai || fallback,
+    source: ai ? 'ai' : 'fallback',
+    fallback,
+  })
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
   if (!checkSecret(req)) return json({ error: 'forbidden' }, 403)
 
   const now = new Date()
+  const params = await req.json().catch(() => ({}))
+  if (params?.dry_run) {
+    if (!params.user_id) return json({ error: 'user_id required' }, 400)
+    try {
+      return await dryRun(admin(), now, String(params.user_id), params.lang ? String(params.lang) : undefined)
+    } catch (e) {
+      return json({ error: String((e as Error)?.message || e) }, 500)
+    }
+  }
+
   const hour = localHour(now)
   if (hour < HOUR_FROM || hour >= HOUR_TO) {
     return json({ skipped: 'outside_window', local_hour: hour })
@@ -274,17 +414,7 @@ Deno.serve(async (req) => {
       .select('id, name, duration, completed_dates, created_at')
       .eq('user_id', userId)
 
-    const candidates = (habits || [])
-      .map((h: Habit) => {
-        const dates = (h.completed_dates || []).filter(Boolean).sort()
-        if (dates.length < MIN_PAST_COMPLETIONS) return null
-        if (daysBetween(now, new Date(h.created_at)) < MIN_HABIT_AGE_DAYS) return null
-        const last = new Date(dates[dates.length - 1] + 'T00:00:00Z')
-        const idleDays = daysBetween(new Date(today + 'T00:00:00Z'), last)
-        if (idleDays < MIN_IDLE_DAYS) return null
-        return { habit: h, idleDays, best: bestStreak(dates) }
-      })
-      .filter(Boolean) as { habit: Habit; idleDays: number; best: number }[]
+    const candidates = abandoned((habits || []) as Habit[], now, today)
 
     if (!candidates.length) {
       skip('no_abandoned_habits')

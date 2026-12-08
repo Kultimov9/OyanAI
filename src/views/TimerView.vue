@@ -80,10 +80,14 @@ const overrideMinutes = computed(() => {
 // Первое выполнение из онбординга (?from=first): 2-минутная планка без
 // предложения досидеть, после неё — экран «Готово. День 1».
 const firstRun = computed(() => route.query.from === 'first')
+// Короткий таймер «сразу, без вопросов»: первое выполнение и баннер «не два
+// подряд» на главной (?from=discipline). Запускается сам, досидеть не
+// предлагает, а прерывание не помечает привычку пропущенной.
+const quickRun = computed(() => firstRun.value || route.query.from === 'discipline')
 
 const canExtend = computed(
   () =>
-    !firstRun.value && overrideMinutes.value != null && overrideMinutes.value < (habit.value?.duration || 0),
+    !quickRun.value && overrideMinutes.value != null && overrideMinutes.value < (habit.value?.duration || 0),
 )
 const extended = ref(false)
 // Экран выбора «продолжить / хватит» сразу после укороченного таймера.
@@ -112,7 +116,7 @@ onMounted(() => {
   if (!saved || saved.habitId !== route.params.id) {
     // «Начать — 2 минуты» уже нажато на экране первого выполнения — второй
     // «Старт» не просим.
-    if (firstRun.value && habit.value) start()
+    if (quickRun.value && habit.value) start()
     return
   }
   if (new Date(saved.startedAt).toDateString() !== new Date().toDateString()) {
@@ -317,18 +321,18 @@ function logFirstRunAbandoned() {
 }
 
 function back() {
-  if (!firstRun.value) return router.back()
+  if (!quickRun.value) return router.back()
   clearInterval(interval)
   disableWakeLock()
   store.activeTimer = null
-  logFirstRunAbandoned()
+  if (firstRun.value) logFirstRunAbandoned()
   router.replace('/')
 }
 
 function skip() {
-  // В первом выполнении «Пропустить» = прервать: день не помечаем пропущенным,
+  // В коротком таймере «Пропустить» = прервать: день не помечаем пропущенным,
   // иначе с главной исчезнет кнопка «Начать прямо сейчас».
-  if (firstRun.value) return back()
+  if (quickRun.value) return back()
   clearInterval(interval)
   disableWakeLock()
   store.activeTimer = null

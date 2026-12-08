@@ -87,6 +87,7 @@ import { copyText } from '../composables/share'
 import { fetchWakeWeeks, shareCard, saveCard, SHARE_CARD_URL } from '../composables/useWeekly'
 import { closedWeeks, summarizeWeek, cardStats, weekRangeLabel } from '../lib/weekly'
 import { drawWeekCard, ensureCardFont } from '../lib/weekCard'
+import { weekDiscipline } from '../lib/discipline'
 import { t, plural, locale } from '../i18n'
 
 const router = useRouter()
@@ -123,9 +124,10 @@ const history = computed(() =>
 const rangeLabel = (start) =>
   weekRangeLabel(start, t('friendProfile.months'), { monthFirst: locale.value === 'en' })
 
+// В «Моих неделях» — та же главная цифра, что на карточке: дисциплина недели.
 function historyMeta(w) {
   if (w.weak) return t('week.historyQuiet')
-  return `${w.completions} ${plural(w.completions, 'week.completionsShort')}`
+  return t('discipline.weekOf', { done: weekDiscipline(store, w.start).done })
 }
 
 function select(start) {
@@ -148,9 +150,15 @@ async function draw() {
   const s = summary.value
   const { stats, note } = cardStats(s)
   const labeled = ({ value, key }) => ({ value, label: plural(value, `week.stats.${key}`) })
+  const disc = weekDiscipline(store, s.start)
   drawWeekCard(canvas.value, {
     title: t('week.cardTitle'),
     range: rangeLabel(s.start),
+    discipline: {
+      title: t('discipline.weekTitle'),
+      value: t('discipline.weekOf', { done: disc.done }),
+      dots: disc.days,
+    },
     stats: stats.map(labeled),
     note: note ? `${note.value} ${plural(note.value, `week.stats.${note.key}`)}` : null,
     habits: showHabits.value ? s.habits.map((h) => `${h.emoji} ${h.name}`.trim()) : null,

@@ -24,6 +24,7 @@
     <template v-else-if="state === 'offer'">
       <div class="center">
         <p class="headline">{{ offerText }}</p>
+        <p class="sub">{{ wakeLine }}</p>
       </div>
       <div class="actions">
         <button class="primary" @click="start">{{ t('wake.start', { n: minutes }) }}</button>
@@ -40,6 +41,7 @@
     <template v-else-if="state === 'action'">
       <div class="center">
         <p class="headline">{{ suggestion.bodies[0] }}</p>
+        <p class="sub">{{ wakeLine }}</p>
       </div>
       <div class="actions">
         <button class="primary" @click="startAction('screen')">
@@ -121,6 +123,23 @@ const offerText = computed(() => {
   return bodies[templateIndex.value] || bodies[0]
 })
 
+// Строка о дисциплине под заголовком: три варианта по очереди, при каждом
+// показе экрана — следующий.
+const WAKE_LINE_KEY = 'oyan-wake-line'
+function nextWakeLine() {
+  const count = t('discipline.wakeLines').length
+  let i = 0
+  try {
+    i = (Number(localStorage.getItem(WAKE_LINE_KEY) ?? -1) + 1) % count
+    localStorage.setItem(WAKE_LINE_KEY, String(i))
+  } catch {
+    // без localStorage — всегда первая строка
+  }
+  return i
+}
+const wakeLineIndex = ref(0)
+const wakeLine = computed(() => t(`discipline.wakeLines.${wakeLineIndex.value}`))
+
 const error = ref('')
 
 function track(type, payload = {}) {
@@ -139,6 +158,7 @@ async function choose() {
 
 onMounted(async () => {
   templateIndex.value = nextTemplate(t('wake.offers').length)
+  wakeLineIndex.value = nextWakeLine()
   if (state.value === 'loop' || state.value === 'bounce') return
 
   // Тап по баннеру: что предложить, уже выбрала нативная часть — сразу к делу,

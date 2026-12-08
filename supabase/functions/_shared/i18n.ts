@@ -15,8 +15,15 @@ type Dict = {
   friendRequest: string
   pairInvite: string
   reengageFallback: string
+  // Неделя без засчитанных дней (пуш уходит и за выборы дела в перехвате).
   weeklyTitle: string
   weeklyBody: string
+  // Дисциплина недели: заголовок с {done} и текст по числу засчитанных дней.
+  weeklyDisciplineTitle: string
+  weeklyBody7: string
+  weeklyBody5: string // 5–6
+  weeklyBody2: string // 2–4
+  weeklyBody1: string
   // Челленджи: кто-то вступил (создателю) и пинок от участника.
   challengeJoined: string
   challengeNudge: string
@@ -35,16 +42,21 @@ const MESSAGES: Record<string, Dict> = {
     nudge: '{nick} зовёт сделать {habit} прямо сейчас',
     friendRequest: '{nick} хочет добавить тебя в друзья',
     pairInvite: '{nick} зовёт делать {habit} вместе',
-    reengageFallback: '{days} {dayWord} без «{habit}» — бывает. Начнём заново с {minutes} {minuteWord}?',
+    reengageFallback: '{days} {dayWord} без «{habit}» — бывает. Вернуться — это и есть дисциплина. Начнём с {minutes} {minuteWord}?',
     weeklyTitle: 'Итоги недели готовы',
     weeklyBody: 'Посмотри, что получилось за эти семь дней.',
+    weeklyDisciplineTitle: 'Дисциплина недели: {done} из 7 дней',
+    weeklyBody7: 'Ни одного пустого дня. Так и выглядит дисциплина.',
+    weeklyBody5: 'Маховик раскручивается. Посмотри свою неделю.',
+    weeklyBody2: 'Каждый засчитанный день — шаг. Посмотри, что получилось.',
+    weeklyBody1: 'Один день — тоже начало. Посмотри свою неделю.',
     challengeJoined: '{nick} вступил в твой челлендж «{title}»',
     challengeNudge: '{nick} напоминает: сегодня ещё «{title}»',
     dayWord: ['день', 'дня', 'дней'],
     // Родительный падеж после «с»: с 1 минуты, с 2 минут, с 5 минут.
     minuteWord: ['минуты', 'минут', 'минут'],
     promptLang: 'по-русски',
-    promptExample: 'Три дня без чтения — бывает. Начнём заново с 5 минут?',
+    promptExample: 'Три дня без чтения — бывает. Вернуться — это и есть дисциплина. 5 минут?',
   },
   kk: {
     friendFallback: 'Дос',
@@ -52,15 +64,20 @@ const MESSAGES: Record<string, Dict> = {
     nudge: '{nick} қазір {habit} жасауға шақырады',
     friendRequest: '{nick} сені досқа қосқысы келеді',
     pairInvite: '{nick} {habit} бірге жасауға шақырады',
-    reengageFallback: '«{habit}» жоқ {days} {dayWord} — болады. {minutes} {minuteWord} қайта бастаймыз ба?',
+    reengageFallback: '«{habit}» жоқ {days} {dayWord} — болады. Қайта оралу — тәртіптің өзі. {minutes} {minuteWord} бастаймыз ба?',
     weeklyTitle: 'Апта қорытындысы дайын',
     weeklyBody: 'Осы жеті күнде не шыққанын қара.',
+    weeklyDisciplineTitle: 'Апта тәртібі: 7 күннің {done} күні',
+    weeklyBody7: 'Бірде-бір бос күн жоқ. Тәртіп деген осы.',
+    weeklyBody5: 'Маховик айнала бастады. Аптаңды қара.',
+    weeklyBody2: 'Әр есептелген күн — бір қадам. Не шыққанын қара.',
+    weeklyBody1: 'Бір күн де — бастама. Аптаңды қара.',
     challengeJoined: '{nick} сенің «{title}» челленджіңе қосылды',
     challengeNudge: '{nick} еске салады: бүгін әлі «{title}»',
     dayWord: ['күн'],
     minuteWord: ['минуттан'],
     promptLang: 'на казахском языке (қазақ тілінде)',
-    promptExample: 'Оқусыз үш күн — болады. 5 минуттан қайта бастаймыз ба?',
+    promptExample: 'Оқусыз үш күн — болады. Қайта оралу — тәртіптің өзі. 5 минуттан бастаймыз ба?',
   },
   en: {
     friendFallback: 'A friend',
@@ -68,15 +85,20 @@ const MESSAGES: Record<string, Dict> = {
     nudge: '{nick} is nudging you to do {habit} right now',
     friendRequest: '{nick} wants to add you as a friend',
     pairInvite: '{nick} invites you to do {habit} together',
-    reengageFallback: '{days} {dayWord} without “{habit}” — it happens. Start again with {minutes} {minuteWord}?',
+    reengageFallback: '{days} {dayWord} without “{habit}” — it happens. Coming back is what discipline is. Start with {minutes} {minuteWord}?',
     weeklyTitle: 'Your weekly recap is ready',
     weeklyBody: 'See how the last seven days went.',
+    weeklyDisciplineTitle: 'Discipline this week: {done} of 7 days',
+    weeklyBody7: 'Not a single empty day. This is what discipline looks like.',
+    weeklyBody5: 'The flywheel is spinning up. Take a look at your week.',
+    weeklyBody2: 'Every day that counts is a step. See how it went.',
+    weeklyBody1: 'One day is a start too. Take a look at your week.',
     challengeJoined: '{nick} joined your challenge “{title}”',
     challengeNudge: '{nick} is nudging you: “{title}” is still waiting today',
     dayWord: ['day', 'days'],
     minuteWord: ['minute', 'minutes'],
     promptLang: 'на английском языке (in English)',
-    promptExample: 'Three days without reading — it happens. Start again with just 5 minutes?',
+    promptExample: 'Three days without reading — it happens. Coming back is what discipline is. 5 minutes?',
   },
 }
 

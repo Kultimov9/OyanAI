@@ -4,7 +4,8 @@ import { logEvent } from '../composables/useAnalytics'
 import { t, syncProfileLocale } from '../i18n'
 import { useFriendsStore } from './friends'
 import { usePairsStore } from './pairs'
-import { localDay, dayDiff } from '../lib/dates'
+import { localDay, dayDiff, addDays } from '../lib/dates'
+import { userDiscipline, WINDOW_DAYS } from '../lib/discipline'
 
 // Кэш промиса загрузки данных. Живёт вне state, поэтому не персистится и не
 // сериализуется. Гарантирует, что fetchAll() выполнится один раз, а параллельные
@@ -28,6 +29,8 @@ export const useHabitsStore = defineStore('habits', {
     aiConsentAt: null,
     username: null,
     avatarUrl: null,
+    // Регистрация (profiles.created_at): с неё начинается окно дисциплины.
+    signupAt: null,
     habits: [],
     tasks: [],
     goals: [],
@@ -88,6 +91,9 @@ export const useHabitsStore = defineStore('habits', {
             : a.date.localeCompare(b.date),
         )
     },
+    // Дисциплина за 30 дней: засчитанные дни (привычка или задача), процент,
+    // ячейки для полосы. Правило — supabase/functions/_shared/discipline.ts.
+    discipline: (state) => userDiscipline(state),
     // Общий счётчик для бейджей: входящие заявки в друзья + приглашения в пары.
     // Сторы подключаются внутри геттера — на верхнем уровне это дало бы цикл
     // импортов (pairs/friends сами дёргают habits при выходе из аккаунта).
@@ -149,6 +155,7 @@ export const useHabitsStore = defineStore('habits', {
       this.onboarded = profileRes.data?.onboarded || false
       this.username = profileRes.data?.username || null
       this.avatarUrl = profileRes.data?.avatar_url || null
+      this.signupAt = profileRes.data?.created_at || null
       this.email = user.email || null
       // Язык сверяем с профилем: выбранный на другом устройстве применится
       // здесь, а язык интерфейса уйдёт в профиль — на нём сервер пишет пуши.
@@ -223,6 +230,7 @@ export const useHabitsStore = defineStore('habits', {
       this.email = null
       this.username = null
       this.avatarUrl = null
+      this.signupAt = null
       this.habits = []
       this.tasks = []
       this.goals = []
@@ -351,6 +359,10 @@ export const useHabitsStore = defineStore('habits', {
         import('../composables/useNotifications')
           .then(({ cancelNotificationsForHabit }) => cancelNotificationsForHabit(habit.name))
           .catch((e) => console.log('cancel notifications error:', e))
+
+        // День засчитан — перепланируем утро и вечер: сегодняшнее вечернее
+        // больше не нужно, завтрашнее — обычный вариант, а не «дважды».
+        this.rescheduleDailyReminders()
 
         // Если привычку выполнили вскоре после открытия пуша — засчитываем это
         // пушу. Метрика показывает, какие уведомления реально приводят к делу.
@@ -492,6 +504,8 @@ export const useHabitsStore = defineStore('habits', {
             patch.date = today
           }
         }
+        // Выполненная задача тоже засчитывает день (и снятая — может «отменить»).
+        this.rescheduleDailyReminders()
         if (task.remindTime) this.rescheduleTaskReminders()
         const { error } = await supabase.from('tasks').update(patch).eq('id', id)
         if (error) console.error('toggleTask error:', error)
@@ -506,16 +520,24 @@ export const useHabitsStore = defineStore('habits', {
       if (error) console.error('removeTask error:', error)
     },
 
-    // Сделанные в прошлые дни задачи больше не показываются — убираем их из
-    // локального состояния, чтобы оно не разрасталось. Невыполненные не
-    // трогаем: дата у них остаётся той, на которую их планировали («с 27 сент»).
+    // Сделанные в прошлые дни задачи больше не показываются — убираем из
+    // локального состояния старые, чтобы оно не разрасталось. Сделанные за
+    // окно дисциплины (30 дней) оставляем: они засчитывают дни. Невыполненные
+    // не трогаем: дата у них остаётся той, на которую их планировали.
     clearOldTasks() {
-      const today = localDay()
-      this.tasks = this.tasks.filter((t) => !t.done || t.date >= today)
+      const from = addDays(localDay(), -(WINDOW_DAYS + 1))
+      this.tasks = this.tasks.filter((t) => !t.done || t.date >= from)
     },
 
     // Напоминания по задачам планируются на устройстве. Динамический импорт —
     // useNotifications сам импортирует этот стор.
+    // Утреннее и вечернее напоминания зависят от того, засчитан ли день.
+    rescheduleDailyReminders() {
+      import('../composables/useNotifications')
+        .then(({ scheduleDailyReminders }) => scheduleDailyReminders())
+        .catch((e) => console.log('daily reminders error:', e))
+    },
+
     rescheduleTaskReminders() {
       import('../composables/useNotifications')
         .then(({ scheduleTaskReminders }) => scheduleTaskReminders())
