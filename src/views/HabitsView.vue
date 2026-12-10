@@ -273,6 +273,10 @@
       <template v-if="activeTab === 'progress'">
         <!-- Главная метрика — дисциплина за 30 дней; серии и счётчики ниже. -->
         <DisciplineCard large class="discipline-progress" />
+        <div class="section">
+          <p class="section-label">{{ t('progress.heatmapLabel') }}</p>
+          <HeatMap no-label />
+        </div>
         <div class="stats-grid">
           <div class="stat-card">
             <p class="stat-num">{{ totalCompleted }}</p>
@@ -403,6 +407,7 @@ import { useScreenRefresh } from '../composables/useScreenRefresh'
 import { antiScrollSupported } from '../composables/useAntiScroll'
 import { Trash2, Eye, Lock, House, X } from 'lucide-vue-next'
 import ProgressChart from '../components/ProgressChart.vue'
+import HeatMap from '../components/HeatMap.vue'
 import PairHabits from '../components/PairHabits.vue'
 import ChallengesTab from '../components/ChallengesTab.vue'
 

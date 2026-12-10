@@ -1,6 +1,6 @@
 <template>
   <div class="heatmap">
-    <p class="heatmap-label">{{ t('progress.heatmapLabel') }}</p>
+    <p v-if="!noLabel" class="heatmap-label">{{ t('progress.heatmapLabel') }}</p>
     <div class="grid">
       <div
         v-for="day in days"
@@ -25,6 +25,9 @@
 import { computed } from 'vue'
 import { useHabitsStore } from '../stores/habits'
 import { t } from '../i18n'
+
+// noLabel — подпись рисует родитель (во «Прогрессе» — в стиле остальных секций).
+defineProps({ noLabel: { type: Boolean, default: false } })
 
 const store = useHabitsStore()
 

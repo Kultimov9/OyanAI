@@ -125,13 +125,14 @@ const pct = computed(() => {
   font-size: 14px;
   font-weight: 700;
 }
+/* Контурная: на главной заполненная кнопка одна — главное действие. */
 .join {
   flex: none;
   padding: 10px 14px;
-  border: none;
+  border: 1px solid var(--line-2);
   border-radius: 12px;
-  background: var(--accent);
-  color: var(--bg);
+  background: transparent;
+  color: var(--accent);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

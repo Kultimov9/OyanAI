@@ -1,80 +1,47 @@
 <template>
+  <!-- Главная: одно главное действие, один голос, одна выбранная привычка.
+       Состояние главного блока и привычку для кнопки выбирает src/lib/homeState.js. -->
   <div class="home">
-    <div v-if="showGreeting" class="ai-greet">
-      <div class="ai-greet-head">
-        <img :src="logoUrl" class="ai-greet-eye" alt="" />
-        <span class="ai-greet-brand">OYAN</span>
-      </div>
-      <Transition name="greet-fade" mode="out-in">
-        <p class="ai-greet-text" :key="greetingText">{{ greetingText }}</p>
-      </Transition>
-      <div class="ai-greet-actions">
-        <button v-if="noHabits" class="ai-greet-primary" @click="router.push('/habits')">
-          {{ t('home.addFirstHabit') }}
-        </button>
-        <button v-else class="ai-greet-primary" @click="startTarget">
-          {{
-            t('home.startMinutes', {
-              n: targetHabit?.duration,
-              word: plural(targetHabit?.duration || 0, 'home.minuteWord'),
-            })
-          }}
-        </button>
-        <button v-if="noHabits" class="ai-greet-secondary" @click="noHabitsHidden = true">
-          {{ t('home.notNow') }}
-        </button>
-        <button v-else class="ai-greet-secondary" @click="remindLater">
-          {{ t('home.remindEvening') }}
-        </button>
-      </div>
-    </div>
-
-    <div class="header">
-      <div class="header-top">
-        <p class="greeting">{{ greeting }}</p>
-        <button class="profile-chip" @click="router.push('/profile')">
-          <span class="nick">{{ displayName }}</span>
-          <span class="avatar-wrap">
-            <span class="avatar" :class="{ img: store.avatarUrl }">
-              <img v-if="store.avatarUrl" :src="store.avatarUrl" alt="" />
-              <span v-else>{{ avatarLetter }}</span>
-            </span>
-            <span v-if="store.pendingCount" class="badge">{{ store.pendingCount }}</span>
+    <div class="header-top">
+      <p class="greeting">{{ greeting }}</p>
+      <button class="profile-chip" @click="router.push('/profile')">
+        <span class="nick">{{ displayName }}</span>
+        <span class="avatar-wrap">
+          <span class="avatar" :class="{ img: store.avatarUrl }">
+            <img v-if="store.avatarUrl" :src="store.avatarUrl" alt="" />
+            <span v-else>{{ avatarLetter }}</span>
           </span>
-        </button>
-      </div>
-      <h1 class="title">
-        <span v-if="pendingHabits.length > 0">
-          {{ t('home.todayLeft', { n: pendingHabits.length, word: declinate(pendingHabits.length) }) }}<br />{{ t('home.startSmall') }}
+          <span v-if="store.pendingCount" class="badge">{{ store.pendingCount }}</span>
         </span>
-        <span v-else-if="!noHabits"> {{ t('home.allDone') }}<br />{{ t('home.wellDone') }} </span>
-        <span v-else> {{ t('home.welcome') }}<br />{{ t('home.pathBegins') }} </span>
-      </h1>
-    </div>
-
-    <DisciplineCard />
-
-    <!-- «Не пропусти дважды»: вчера пусто, сегодня ещё ничего. Кнопка — короткий
-         таймер самой короткой привычки; выполнение засчитает день, и баннер
-         исчезнет сам. -->
-    <div v-if="showTwice" class="twice">
-      <p class="twice-text">{{ t('discipline.twiceText') }}</p>
-      <button v-if="twiceHabit" class="twice-btn" @click="startTwice">
-        {{ t('discipline.twiceStart', { n: twiceMinutes, word: plural(twiceMinutes, 'discipline.minuteWord'), habit: twiceHabit.name }) }}
       </button>
     </div>
 
-    <button v-if="startableHabits.length > 0" class="start-btn" @click="startFirst">
-      {{ t('home.startNow') }}
-    </button>
+    <!-- Главный блок: заголовок по состоянию, под ним текст наставника (или
+         статичный), одна заполненная кнопка и чипы остальных дел. -->
+    <section class="main" :data-state="main.state">
+      <h1 class="title">{{ title }}</h1>
+      <Transition name="fade" mode="out-in">
+        <p :key="subtitle" class="subtitle">{{ subtitle }}</p>
+      </Transition>
 
-    <div class="tags">
-      <span v-for="habit in pendingHabits.slice(0, 3)" :key="habit.id" class="tag">
-        {{ habit.emoji }} {{ habit.name }}
-      </span>
-    </div>
+      <button v-if="main.state === 'none'" class="primary" @click="router.push('/habits')">
+        {{ t('home.btnAddHabit') }}
+      </button>
+      <button v-else-if="main.habit" class="primary" @click="startPrimary">{{ primaryLabel }}</button>
+      <button v-else-if="main.state === 'all_done'" class="text-link" @click="router.push('/week')">
+        {{ t('home.seeWeek') }}
+      </button>
 
-    <div v-if="completedHabits.length > 0" class="completed-section">
+      <div v-if="main.chips.length" class="chips">
+        <button v-for="h in main.chips" :key="h.id" class="chip" @click="startChip(h)">
+          {{ h.emoji }} {{ h.name }}
+        </button>
+      </div>
+    </section>
+
+    <DisciplineCard v-if="store.habits.length" compact />
+
+    <section v-if="completedHabits.length > 0" class="completed-section">
       <p class="section-label">{{ t('home.doneToday') }}</p>
       <div class="completed-list">
         <div v-for="habit in completedHabits" :key="habit.id" class="completed-item">
@@ -83,9 +50,9 @@
           <span class="streak">{{ t('home.streakShort', { n: habit.streak }) }}</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <button class="secondary-btn" @click="router.push('/habits')">{{ t('home.allHabits') }}</button>
+    <ChallengeHomeCard />
 
     <!-- Анти-скролл: баннер висит, пока автоматизация не заработает. Включается
          прямо здесь, в листе снизу, — без перехода в профиль. -->
@@ -99,18 +66,10 @@
       <button class="announce-close" :aria-label="t('common.cancel')" @click="dismissAntiScroll">×</button>
     </div>
     <AntiScrollSetup :open="antiScrollSetupOpen" @close="antiScrollSetupOpen = false" @done="antiScrollDone" />
-    <ChallengeHomeCard />
-    <div v-if="lastWeekStats" class="challenge-card">
-      <p class="challenge-label">{{ t('home.challengeLabel') }}</p>
-      <p class="challenge-text">
-        {{ t('home.challengeText', { done: lastWeekStats.done, total: lastWeekStats.total }) }}
-      </p>
-      <div class="challenge-bar-wrap">
-        <div class="challenge-bar" :style="{ width: challengeProgress }" />
-      </div>
-      <p class="challenge-sub">{{ t('home.challengeSub', { done: todayCompleted.length, total: lastWeekStats.total }) }}</p>
-    </div>
-    <HeatMap />
+
+    <button v-if="store.habits.length" class="text-link all-habits" @click="router.push('/habits')">
+      {{ t('home.allHabits') }}
+    </button>
   </div>
 </template>
 
@@ -119,18 +78,14 @@ import { computed, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
-import { t, plural } from '../i18n'
-import HeatMap from '../components/HeatMap.vue'
-import { generateGreeting } from '../composables/useAI'
-import { scheduleEveningReminder } from '../composables/useNotifications'
-import { noHabitsBannerHidden as noHabitsHidden } from '../composables/uiState'
-import logoUrl from '@/assets/logo-wordmark.png'
+import { t, plural, locale } from '../i18n'
+import { generateGreeting, hasAiConsent, GREETING_VERSION } from '../composables/useAI'
+import { logEvent } from '../composables/useAnalytics'
 import AntiScrollSetup from '../components/AntiScrollSetup.vue'
 import ChallengeHomeCard from '../components/ChallengeHomeCard.vue'
 import DisciplineCard from '../components/DisciplineCard.vue'
-import { shortestHabit, dayKey } from '../lib/discipline'
-import { firstRunMinutes } from '../lib/firstRun'
-import { logEvent } from '../composables/useAnalytics'
+import { dayKey } from '../lib/discipline'
+import { homeState } from '../lib/homeState'
 import {
   antiScrollSupported,
   antiScrollConfigured,
@@ -141,7 +96,100 @@ import {
 const router = useRouter()
 const store = useHabitsStore()
 
-// Баннер анти-скролла: только на iOS и пока автоматизация ни разу не сработала.
+// Данные могли измениться на другом устройстве — обновляем при каждом входе.
+useScreenRefresh(() => store.refresh())
+
+// === Шапка ===
+const greeting = computed(() => {
+  const h = new Date().getHours()
+  if (h < 12) return t('home.greetMorning')
+  if (h < 18) return t('home.greetDay')
+  return t('home.greetEvening')
+})
+// Имя = ник или часть email до @; буква для запасного аватара.
+const displayName = computed(
+  () => store.username || (store.email ? store.email.split('@')[0] : t('home.profileFallback')),
+)
+const avatarLetter = computed(() => (store.username || store.email || '?').charAt(0).toUpperCase())
+const completedHabits = computed(() => store.todayCompleted)
+
+// === Главный блок ===
+const main = computed(() =>
+  homeState({
+    habits: store.habits,
+    tasks: store.tasks,
+    discipline: store.discipline,
+    today: dayKey(),
+    skipped: store.skippedHabits,
+  }),
+)
+
+const title = computed(() => {
+  const { state, pendingCount: n } = main.value
+  if (state === 'today') {
+    return `${t('home.todayLeft', { n, word: plural(n, 'home.caseWord') })} ${t('home.startSmall')}`
+  }
+  return t(`home.state.${state}.title`)
+})
+
+const primaryLabel = computed(() => {
+  const { state, habit, minutes } = main.value
+  const key = state === 'twice' ? 'home.btnTwice' : state === 'counted' ? 'home.btnNext' : 'home.btnStart'
+  return t(key, { habit: habit.name, n: minutes })
+})
+
+// Кнопка и чипы сразу запускают таймер (?auto=1). «Не два подряд» — короткий
+// таймер на 2 минуты, как в первом выполнении (?from=discipline).
+function startPrimary() {
+  const { state, habit, minutes } = main.value
+  if (!habit) return
+  logEvent('home_primary_tap', { state, habit_id: habit.id, minutes })
+  router.push(
+    state === 'twice' ? `/timer/${habit.id}?min=${minutes}&from=discipline` : `/timer/${habit.id}?auto=1`,
+  )
+}
+
+function startChip(habit) {
+  logEvent('home_chip_tap', { habit_id: habit.id })
+  router.push(`/timer/${habit.id}?auto=1`)
+}
+
+onMounted(() => logEvent('home_viewed', { state: main.value.state }))
+
+// === Подзаголовок: текст наставника ===
+// Кэш на день по ключу «версия промпта | язык | день | состояние»: сменилось
+// состояние (например, день засчитан) — текст перегенерируется и не спорит с
+// заголовком и кнопкой. Пока текста нет или нет согласия на AI — статичный.
+const greetingKey = computed(() => `v${GREETING_VERSION}|${locale.value}|${dayKey()}|${main.value.state}`)
+const subtitle = computed(() =>
+  store.aiGreetingKey === greetingKey.value && store.aiGreeting
+    ? store.aiGreeting
+    : t(`home.state.${main.value.state}.sub`),
+)
+
+let pendingKey = ''
+watch(
+  greetingKey,
+  (key) => {
+    if (store.aiGreetingKey === key || !hasAiConsent()) return
+    // Пауза: при входе данные сначала из кэша, потом с сервера, и состояние
+    // может смениться за долю секунды — генерируем уже для устоявшегося.
+    pendingKey = key
+    setTimeout(async () => {
+      if (pendingKey !== key || greetingKey.value !== key) return
+      try {
+        const text = await generateGreeting({ state: main.value.state, title: title.value })
+        if (text && greetingKey.value === key) store.setAiGreetingFor(text, key)
+      } catch (e) {
+        // Нет сети или лимит — остаётся статичный текст, ошибку не показываем.
+        console.log('greeting error:', e)
+      }
+    }, 800)
+  },
+  { immediate: true },
+)
+
+// === Анти-скролл: баннер только на iOS и пока автоматизация ни разу не сработала ===
 const showAntiScrollAnnounce = ref(false)
 const antiScrollSetupOpen = ref(false)
 
@@ -164,281 +212,23 @@ function antiScrollDone() {
   antiScrollSetupOpen.value = false
   showAntiScrollAnnounce.value = false
 }
-
-// === Дисциплина: баннер «не пропусти дважды» ===
-const discipline = computed(() => store.discipline)
-const showTwice = computed(() => discipline.value.missed_yesterday && !discipline.value.done_today)
-const twiceHabit = computed(() => shortestHabit(store.habits))
-// 2 минуты или длительность привычки, если она короче — как в первом выполнении.
-const twiceMinutes = computed(() => firstRunMinutes(twiceHabit.value?.duration))
-
-// Показ баннера — одно событие в день, а не на каждый вход на главную.
-const TWICE_LOG_KEY = 'oyan-discipline-banner-logged'
-watch(
-  showTwice,
-  (shown) => {
-    if (!shown) return
-    const today = dayKey()
-    try {
-      if (localStorage.getItem(TWICE_LOG_KEY) === today) return
-      localStorage.setItem(TWICE_LOG_KEY, today)
-    } catch {
-      // без localStorage просто залогируем ещё раз
-    }
-    const d = discipline.value
-    logEvent('discipline_banner_shown', { pct: d.pct, done_days: d.done_days, eligible_days: d.eligible_days })
-  },
-  { immediate: true },
-)
-
-function startTwice() {
-  const h = twiceHabit.value
-  if (!h) return
-  logEvent('discipline_banner_started', { habit_id: h.id })
-  router.push(`/timer/${h.id}?min=${twiceMinutes.value}&from=discipline`)
-}
-
-// Данные могли измениться на другом устройстве — обновляем при каждом входе.
-useScreenRefresh(() => store.refresh())
-
-const pendingHabits = computed(() => store.todayPending)
-const startableHabits = computed(() => store.todayStartable)
-
-// Профиль в шапке: имя = ник или часть email до @; буква для запасного аватара.
-const displayName = computed(
-  () => store.username || (store.email ? store.email.split('@')[0] : t('home.profileFallback')),
-)
-const avatarLetter = computed(() =>
-  (store.username || store.email || '?').charAt(0).toUpperCase(),
-)
-const completedHabits = computed(() => store.todayCompleted)
-const todayCompleted = computed(() => store.todayCompleted)
-
-// === AI-приветствие ===
-const PLACEHOLDER = () => t('home.aiPlaceholder')
-const PLACEHOLDER_NO_HABITS = () => t('home.aiPlaceholderNoHabits')
-const NO_HABITS_KEY = '__none__' // метка кэша приветствия для кейса без привычек
-const greetingText = ref(PLACEHOLDER())
-const todayStr = () => new Date().toISOString().split('T')[0]
-const isDoneToday = (h) => !!h && h.completedDates.includes(todayStr())
-
-// У пользователя ещё нет ни одной привычки — баннер работает в особом режиме.
-const noHabits = computed(() => store.habits.length === 0)
-// Скрытие баннера для нового юзера («Не сейчас»). Флаг на уровне модуля — переживает
-// переключение вкладок, но сбрасывается при перезапуске приложения (тогда баннер
-// снова покажется при входе). Импортируем из общего uiState.
-
-// Привычка из баннера закрепляется при генерации приветствия (aiGreetingHabitId),
-// чтобы текст и кнопка были про одну и ту же привычку, даже после выполнения других.
-// До генерации (или если привычку удалили) — первая невыполненная.
-const pinnedHabit = computed(() =>
-  store.aiGreetingHabitId && store.aiGreetingHabitId !== NO_HABITS_KEY
-    ? store.habits.find((h) => h.id === store.aiGreetingHabitId)
-    : null,
-)
-const targetHabit = computed(() => pinnedHabit.value || pendingHabits.value[0] || null)
-
-const showGreeting = computed(() => {
-  // Новый юзер (нет привычек): дневной dismiss не применяется — баннер показывается
-  // при каждом входе; «Не сейчас» прячет только на текущую сессию.
-  if (noHabits.value) return !noHabitsHidden.value
-  if (store.aiGreetingDismissedDate === todayStr()) return false
-  if (!targetHabit.value) return false
-  // Привычку из баннера уже выполнили сегодня — не зовём её снова.
-  if (isDoneToday(targetHabit.value)) return false
-  return true
-})
-
-function startTarget() {
-  if (targetHabit.value) router.push(`/timer/${targetHabit.value.id}`)
-}
-
-async function remindLater() {
-  try {
-    const at = await scheduleEveningReminder(targetHabit.value?.name)
-    if (at) {
-      // Подтверждаем, что напоминание поставлено, затем сворачиваем блок.
-      const hh = String(at.getHours()).padStart(2, '0')
-      const mm = String(at.getMinutes()).padStart(2, '0')
-      greetingText.value = t('home.remindAt', { time: `${hh}:${mm}` })
-      setTimeout(() => store.dismissAiGreeting(), 1600)
-      return
-    }
-  } catch (e) {
-    console.log('evening reminder error:', e)
-  }
-  store.dismissAiGreeting()
-}
-
-onMounted(async () => {
-  const today = todayStr()
-
-  // Кейс «нет ни одной привычки»: мягкий вопрос вместо обычного приветствия.
-  // Показываем всегда (дневной dismiss не применяем), текст кэшируем на день —
-  // чтобы не дёргать API при каждом входе.
-  if (noHabits.value) {
-    greetingText.value = PLACEHOLDER_NO_HABITS()
-    if (store.aiGreetingDate === today && store.aiGreeting && store.aiGreetingHabitId === NO_HABITS_KEY) {
-      greetingText.value = store.aiGreeting
-      return
-    }
-    try {
-      const text = await generateGreeting({}) // без привычки → ветка «нет привычек»
-      if (text) {
-        greetingText.value = text
-        store.setAiGreeting(text, NO_HABITS_KEY)
-      }
-    } catch (e) {
-      console.log('greeting error:', e)
-    }
-    return
-  }
-
-  // Есть привычки: блок скрыт на сегодня («Не сейчас») — не генерируем.
-  if (store.aiGreetingDismissedDate === today) return
-  // Используем сохранённое приветствие, только если оно с закреплённой привычкой.
-  if (
-    store.aiGreetingDate === today &&
-    store.aiGreeting &&
-    store.aiGreetingHabitId &&
-    store.aiGreetingHabitId !== NO_HABITS_KEY
-  ) {
-    greetingText.value = store.aiGreeting
-    return
-  }
-  // Иначе: заглушка уже видна, тихо генерируем один раз и сохраняем (с id привычки).
-  const target = pendingHabits.value[0]
-  if (!target) return
-  try {
-    const text = await generateGreeting({
-      habitName: target.name,
-      duration: target.duration,
-      habitId: target.id,
-    })
-    if (text) {
-      greetingText.value = text
-      store.setAiGreeting(text, target.id)
-    }
-  } catch (e) {
-    // Нет интернета / ошибка — оставляем заглушку, ошибку не показываем.
-    console.log('greeting error:', e)
-  }
-})
-
-const greeting = computed(() => {
-  const h = new Date().getHours()
-  if (h < 12) return t('home.greetMorning')
-  if (h < 18) return t('home.greetDay')
-  return t('home.greetEvening')
-})
-
-// Форму слова выбирает локаль: в русском их три, в казахском одна.
-function declinate(n) {
-  return plural(n, 'home.caseWord')
-}
-
-function startFirst() {
-  // Открываем следующую привычку в очереди: не выполненную и не пропущенную сегодня.
-  const next = startableHabits.value[0]
-  if (next) router.push(`/timer/${next.id}`)
-}
-const lastWeekStats = computed(() => {
-  const d = new Date()
-  d.setDate(d.getDate() - 7)
-  const date = d.toISOString().split('T')[0]
-  const done = store.habits.filter((h) => h.completedDates.includes(date)).length
-  if (done === 0) return null
-  return { done, total: store.habits.length }
-})
-
-const challengeProgress = computed(() => {
-  if (!lastWeekStats.value) return '0%'
-  const pct = Math.round((todayCompleted.value.length / lastWeekStats.value.total) * 100)
-  return `${Math.min(pct, 100)}%`
-})
 </script>
 
 <style scoped>
+/* Между блоками — 24px, внутри блоков — 12px, радиус карточек — 16px. */
 .home {
   padding: var(--home-top) 24px 100px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 24px;
 }
 
-/* === AI-приветствие === */
-.ai-greet {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 4px;
-}
-.ai-greet-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ai-greet-eye {
-  width: 26px;
-  height: auto;
-}
-.ai-greet-brand {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: var(--text-2);
-}
-.ai-greet-text {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text-mild);
-  margin: 0;
-}
-.ai-greet-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.ai-greet-primary {
-  background: var(--accent);
-  color: var(--bg);
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.ai-greet-primary:active {
-  transform: scale(0.98);
-}
-.ai-greet-secondary {
-  background: transparent;
-  color: var(--text-2);
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  padding: 12px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.greet-fade-enter-active,
-.greet-fade-leave-active {
-  transition: opacity 0.4s ease;
-}
-.greet-fade-enter-from,
-.greet-fade-leave-to {
-  opacity: 0;
-}
+/* === Шапка === */
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 6px;
 }
 .greeting {
   font-size: 14px;
@@ -509,44 +299,100 @@ const challengeProgress = computed(() => {
   border: 2px solid var(--bg);
   box-sizing: content-box;
 }
+
+/* === Главный блок === */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--strong);
   margin: 0;
+  text-wrap: balance;
 }
-.start-btn {
+.subtitle {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+  margin: 0;
+}
+.primary {
+  margin-top: 4px;
   background: var(--accent);
   color: var(--bg);
   border: none;
   border-radius: 16px;
-  padding: 18px;
-  font-size: 17px;
-  font-weight: 500;
+  padding: 17px 18px;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
-  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.start-btn:active {
+.primary:active {
   opacity: 0.85;
   transform: scale(0.98);
 }
-.tags {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.tag {
-  background: var(--surface-2);
+.chip {
+  background: transparent;
+  border: 1px solid var(--line-2);
   color: var(--accent);
   font-size: 13px;
-  padding: 6px 12px;
+  padding: 7px 12px;
   border-radius: 20px;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip:active {
+  background: var(--surface-2);
+}
+.text-link {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 15px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.all-habits {
+  align-self: center;
+  color: var(--text-2);
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* === Сделано сегодня === */
+.completed-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .section-label {
   font-size: 12px;
   color: var(--text-2);
-  margin: 0 0 8px;
+  margin: 0;
 }
 .completed-list {
   display: flex;
@@ -569,47 +415,8 @@ const challengeProgress = computed(() => {
   font-size: 12px;
   color: var(--accent);
 }
-.secondary-btn {
-  background: var(--fill);
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 15px;
-  color: var(--text-2);
-  cursor: pointer;
-  margin-top: 8px;
-}
-.twice {
-  background: var(--surface);
-  border: 1px solid var(--line-2);
-  border-radius: 16px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.twice-text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--strong);
-}
-.twice-btn {
-  background: var(--accent);
-  color: var(--bg);
-  border: none;
-  border-radius: 12px;
-  padding: 13px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.twice-btn:active {
-  transform: scale(0.98);
-}
+
+/* === Анти-скролл === */
 .announce {
   position: relative;
   background: var(--surface);
@@ -629,8 +436,8 @@ const challengeProgress = computed(() => {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--bg);
-  background: var(--accent);
+  color: var(--text-2);
+  border: 1px solid var(--line-2);
   border-radius: 999px;
   padding: 3px 8px;
 }
@@ -646,12 +453,13 @@ const challengeProgress = computed(() => {
   line-height: 1.5;
   color: var(--text-2);
 }
+/* Контурная: заполненная кнопка на главной одна — главное действие. */
 .announce-cta {
   align-self: flex-start;
   margin-top: 8px;
-  background: var(--accent);
-  color: var(--bg);
-  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  color: var(--accent);
+  border-radius: 12px;
   padding: 9px 16px;
   font-size: 14px;
   font-weight: 600;
@@ -668,49 +476,5 @@ const challengeProgress = computed(() => {
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
-}
-.challenge-card {
-  background: var(--surface-2);
-  border-radius: 16px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.challenge-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent);
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.challenge-text {
-  font-size: 15px;
-  color: var(--accent);
-  margin: 0;
-  line-height: 1.4;
-}
-.challenge-num {
-  font-weight: 600;
-  color: var(--accent);
-}
-.challenge-bar-wrap {
-  width: 100%;
-  height: 6px;
-  background: var(--text-3);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.challenge-bar {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 10px;
-  transition: width 0.3s ease;
-}
-.challenge-sub {
-  font-size: 12px;
-  color: var(--text-2);
-  margin: 0;
 }
 </style>

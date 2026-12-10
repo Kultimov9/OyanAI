@@ -16,6 +16,7 @@ import { usePairsStore } from '@/stores/pairs'
 import { closedWeeks } from '@/lib/weekly'
 import { setTheme, initTheme } from '@/composables/useTheme'
 import BottomNav from '@/components/BottomNav.vue'
+import StatusScrim from '@/components/StatusScrim.vue'
 import HomeView from '@/views/HomeView.vue'
 import TimerView from '@/views/TimerView.vue'
 import HabitsView from '@/views/HabitsView.vue'
@@ -118,6 +119,7 @@ const app = createApp({
     return () =>
       h('div', { class: 'app' }, [
         h(RouterView),
+        h(StatusScrim),
         hideNav.value ? null : h(BottomNav),
         // Строка состояния iPhone: время, сеть, батарея.
         h('div', { class: 'statusbar', innerHTML: STATUSBAR }),

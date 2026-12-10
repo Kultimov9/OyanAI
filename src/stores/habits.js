@@ -48,6 +48,9 @@ export const useHabitsStore = defineStore('habits', {
     aiGreetingDate: '',
     aiGreetingDismissedDate: '',
     aiGreetingHabitId: null,
+    // Ключ кэша приветствия: версия промпта, язык, день и состояние главного
+    // блока. Сменилось что-то из этого — текст генерируется заново.
+    aiGreetingKey: '',
     eveningReminderHabit: '',
     // Активный таймер привычки: { habitId, startedAt, elapsedBefore, running }.
     // Живёт в сторе, чтобы случайный переход на другую вкладку не сбрасывал время.
@@ -656,6 +659,10 @@ export const useHabitsStore = defineStore('habits', {
       this.aiGreeting = text
       this.aiGreetingDate = new Date().toISOString().split('T')[0]
       this.aiGreetingHabitId = habitId
+    },
+    setAiGreetingFor(text, key) {
+      this.aiGreeting = text
+      this.aiGreetingKey = key
     },
     dismissAiGreeting() {
       this.aiGreetingDismissedDate = new Date().toISOString().split('T')[0]

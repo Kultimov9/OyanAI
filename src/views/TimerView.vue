@@ -114,9 +114,9 @@ onMounted(() => {
 
   const saved = store.activeTimer
   if (!saved || saved.habitId !== route.params.id) {
-    // «Начать — 2 минуты» уже нажато на экране первого выполнения — второй
-    // «Старт» не просим.
-    if (quickRun.value && habit.value) start()
+    // «Начать» уже нажато на предыдущем экране (первое выполнение, кнопка или
+    // чип на главной — ?auto=1) — второй «Старт» не просим.
+    if ((quickRun.value || route.query.auto === '1') && habit.value) start()
     return
   }
   if (new Date(saved.startedAt).toDateString() !== new Date().toDateString()) {

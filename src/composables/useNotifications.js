@@ -395,36 +395,3 @@ export async function scheduleChallengeStart({ id, title, start_date: start }) {
     console.log('scheduleChallengeStart error:', e)
   }
 }
-
-// Разовое вечернее напоминание. Если 20:00 ещё впереди — ставим на 20:00 сегодня.
-// Если уже позже (нажали вечером) — НЕ переносим на завтра, а напоминаем через 2 часа,
-// чтобы напоминание пришло этим же вечером. Возвращаем время, на которое поставили.
-// id 99 не пересекается с фиксированными (1, 2) и кастомными (100+) уведомлениями.
-export async function scheduleEveningReminder(habitName) {
-  const permission = await LocalNotifications.requestPermissions()
-  if (permission.display !== 'granted') return null
-
-  const store = useHabitsStore()
-  const now = new Date()
-  let at = new Date()
-  at.setHours(20, 0, 0, 0)
-  // 20:00 уже прошло (или вот-вот) — напомним через 2 часа от текущего момента.
-  if (at.getTime() <= now.getTime() + 60 * 1000) {
-    at = new Date(now.getTime() + 2 * 60 * 60 * 1000)
-  }
-
-  await LocalNotifications.cancel({ notifications: [{ id: 99 }] })
-  await LocalNotifications.schedule({
-    notifications: [
-      {
-        id: 99,
-        title: 'Oyan',
-        body: habitName ? t('notify.timeFor', { habit: habitName }) : t('notify.timeForAny'),
-        schedule: { at, allowWhileIdle: true },
-      },
-    ],
-  })
-  // Запоминаем, о какой привычке напоминание — чтобы отменить, если её выполнят раньше.
-  store.eveningReminderHabit = habitName || ''
-  return at
-}

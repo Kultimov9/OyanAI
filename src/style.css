@@ -161,6 +161,8 @@ select {
   --safe-top: max(env(safe-area-inset-top), 54px);
   --page-top: max(60px, calc(env(safe-area-inset-top) + 16px));
   --home-top: max(80px, calc(env(safe-area-inset-top) + 24px));
+  /* Высота статус-бара — подложка StatusScrim.vue. */
+  --status-h: max(env(safe-area-inset-top), 54px);
   /* Плавающий таб-бар: отступ снизу (над полоской «домой» iPhone) и высота.
      Страницы оставляют под него 100px снизу. */
   --nav-bottom: 16px;

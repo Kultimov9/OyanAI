@@ -1,6 +1,7 @@
 <template>
   <div class="app">
     <router-view />
+    <StatusScrim />
     <NudgeToast />
     <AppToast />
     <StatusPill />
@@ -15,6 +16,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { App as CapApp } from '@capacitor/app'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import BottomNav from './components/BottomNav.vue'
+import StatusScrim from './components/StatusScrim.vue'
 import NudgeToast from './components/NudgeToast.vue'
 import AppToast from './components/AppToast.vue'
 import StatusPill from './components/StatusPill.vue'
