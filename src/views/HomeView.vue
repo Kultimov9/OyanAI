@@ -1,6 +1,7 @@
 <template>
-  <!-- Главная: одно главное действие, один голос, одна выбранная привычка.
-       Состояние главного блока и привычку для кнопки выбирает src/lib/homeState.js. -->
+  <!-- Главная: шапка → коуч → главное действие → прогресс (дисциплина и победы
+       над лентой одной карточкой) → «Сегодня» → челлендж → «Следующий шаг».
+       Пустые блоки не показываются. Заполненная кнопка одна — в главном блоке. -->
   <div class="home">
     <div class="header-top">
       <p class="greeting">{{ greeting }}</p>
@@ -16,14 +17,20 @@
       </button>
     </div>
 
-    <!-- Главный блок: заголовок по состоянию, под ним текст наставника (или
-         статичный), одна заполненная кнопка и чипы остальных дел. -->
+    <!-- Коуч: текст от AI (с согласием) или фраза из данных на устройстве. Без кнопок. -->
+    <div class="coach">
+      <div class="coach-head">
+        <img :src="logoUrl" class="coach-eye" alt="" />
+        <span class="coach-brand">OYAN</span>
+      </div>
+      <Transition name="fade" mode="out-in">
+        <p :key="coachText" class="coach-text">{{ coachText }}</p>
+      </Transition>
+    </div>
+
+    <!-- Главный блок: заголовок по состоянию и одна заполненная кнопка. -->
     <section class="main" :data-state="main.state">
       <h1 class="title">{{ title }}</h1>
-      <Transition name="fade" mode="out-in">
-        <p :key="subtitle" class="subtitle">{{ subtitle }}</p>
-      </Transition>
-
       <button v-if="main.state === 'none'" class="primary" @click="router.push('/habits')">
         {{ t('home.btnAddHabit') }}
       </button>
@@ -31,45 +38,16 @@
       <button v-else-if="main.state === 'all_done'" class="text-link" @click="router.push('/week')">
         {{ t('home.seeWeek') }}
       </button>
-
-      <div v-if="main.chips.length" class="chips">
-        <button v-for="h in main.chips" :key="h.id" class="chip" @click="startChip(h)">
-          {{ h.emoji }} {{ h.name }}
-        </button>
-      </div>
     </section>
 
-    <DisciplineCard v-if="store.habits.length" compact />
+    <HomeProgressCard :wins="wins" />
 
-    <section v-if="completedHabits.length > 0" class="completed-section">
-      <p class="section-label">{{ t('home.doneToday') }}</p>
-      <div class="completed-list">
-        <div v-for="habit in completedHabits" :key="habit.id" class="completed-item">
-          <span class="check">✓</span>
-          <span>{{ habit.emoji }} {{ habit.name }}</span>
-          <span class="streak">{{ t('home.streakShort', { n: habit.streak }) }}</span>
-        </div>
-      </div>
-    </section>
+    <!-- Привычка из кнопки в списке не повторяется. -->
+    <HomeTodayList :ranked="main.ranked" :exclude-id="main.habit?.id" />
 
+    <!-- Дальше. -->
     <ChallengeHomeCard />
-
-    <!-- Анти-скролл: баннер висит, пока автоматизация не заработает. Включается
-         прямо здесь, в листе снизу, — без перехода в профиль. -->
-    <div v-if="showAntiScrollAnnounce" class="announce">
-      <div class="announce-body" role="button" tabindex="0" @click="openAntiScroll" @keydown.enter="openAntiScroll">
-        <span class="announce-badge">{{ t('home.antiscrollBadge') }}</span>
-        <p class="announce-title">{{ t('home.antiscrollTitle') }}</p>
-        <p class="announce-text">{{ t('home.antiscrollText') }}</p>
-        <span class="announce-cta">{{ t('home.antiscrollCta') }}</span>
-      </div>
-      <button class="announce-close" :aria-label="t('common.cancel')" @click="dismissAntiScroll">×</button>
-    </div>
-    <AntiScrollSetup :open="antiScrollSetupOpen" @close="antiScrollSetupOpen = false" @done="antiScrollDone" />
-
-    <button v-if="store.habits.length" class="text-link all-habits" @click="router.push('/habits')">
-      {{ t('home.allHabits') }}
-    </button>
+    <NextStepCard v-if="nextKind" :kind="nextKind" @hide="hideStep" />
   </div>
 </template>
 
@@ -77,33 +55,49 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
+import { useChallengesStore } from '../stores/challenges'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
 import { t, plural, locale } from '../i18n'
 import { generateGreeting, hasAiConsent, GREETING_VERSION } from '../composables/useAI'
 import { logEvent } from '../composables/useAnalytics'
-import AntiScrollSetup from '../components/AntiScrollSetup.vue'
+import { homeFeed, refreshHomeFeed } from '../composables/useHomeFeed'
+import { antiScrollSupported, antiScrollConfigured } from '../composables/useAntiScroll'
+import logoUrl from '@/assets/logo-wordmark.png'
 import ChallengeHomeCard from '../components/ChallengeHomeCard.vue'
-import DisciplineCard from '../components/DisciplineCard.vue'
+import HomeTodayList from '../components/HomeTodayList.vue'
+import HomeProgressCard from '../components/HomeProgressCard.vue'
+import NextStepCard from '../components/NextStepCard.vue'
 import { dayKey } from '../lib/discipline'
+import { challengeDay } from '../lib/challenges'
 import { homeState } from '../lib/homeState'
-import {
-  antiScrollSupported,
-  antiScrollConfigured,
-  announceSnoozed,
-  snoozeAnnounce,
-} from '../composables/useAntiScroll'
+import { winsCard, nextStep, hideUntil, dailyIndex, coachTemplate } from '../lib/homeFeed'
 
 const router = useRouter()
 const store = useHabitsStore()
+const challenges = useChallengesStore()
+
+// Час по времени телефона — для «Следующего шага» и приветствия в шапке.
+const hour = ref(new Date().getHours())
+// Данные дополнения (победы над лентой, история челленджей) загружены или
+// загрузка не удалась — до этого «Следующий шаг» не показываем, чтобы карточка
+// не сменилась у человека на глазах.
+const feedReady = ref(homeFeed.loaded)
+// Автоматизация перехвата хоть раз срабатывала (iOS, «Команды»).
+const intentRan = ref(false)
 
 // Данные могли измениться на другом устройстве — обновляем при каждом входе.
-useScreenRefresh(() => store.refresh())
+useScreenRefresh(async () => {
+  hour.value = new Date().getHours()
+  store.refresh()
+  if (antiScrollSupported()) antiScrollConfigured().then((v) => (intentRan.value = v))
+  await refreshHomeFeed()
+  feedReady.value = true
+})
 
 // === Шапка ===
 const greeting = computed(() => {
-  const h = new Date().getHours()
-  if (h < 12) return t('home.greetMorning')
-  if (h < 18) return t('home.greetDay')
+  if (hour.value < 12) return t('home.greetMorning')
+  if (hour.value < 18) return t('home.greetDay')
   return t('home.greetEvening')
 })
 // Имя = ник или часть email до @; буква для запасного аватара.
@@ -111,7 +105,6 @@ const displayName = computed(
   () => store.username || (store.email ? store.email.split('@')[0] : t('home.profileFallback')),
 )
 const avatarLetter = computed(() => (store.username || store.email || '?').charAt(0).toUpperCase())
-const completedHabits = computed(() => store.todayCompleted)
 
 // === Главный блок ===
 const main = computed(() =>
@@ -138,8 +131,8 @@ const primaryLabel = computed(() => {
   return t(key, { habit: habit.name, n: minutes })
 })
 
-// Кнопка и чипы сразу запускают таймер (?auto=1). «Не два подряд» — короткий
-// таймер на 2 минуты, как в первом выполнении (?from=discipline).
+// Кнопка сразу запускает таймер (?auto=1). «Не два подряд» — короткий таймер
+// на 2 минуты, как в первом выполнении (?from=discipline).
 function startPrimary() {
   const { state, habit, minutes } = main.value
   if (!habit) return
@@ -149,73 +142,127 @@ function startPrimary() {
   )
 }
 
-function startChip(habit) {
-  logEvent('home_chip_tap', { habit_id: habit.id })
-  router.push(`/timer/${habit.id}?auto=1`)
-}
-
 onMounted(() => logEvent('home_viewed', { state: main.value.state }))
 
-// === Подзаголовок: текст наставника ===
-// Кэш на день по ключу «версия промпта | язык | день | состояние»: сменилось
-// состояние (например, день засчитан) — текст перегенерируется и не спорит с
-// заголовком и кнопкой. Пока текста нет или нет согласия на AI — статичный.
+// === Прогресс ===
+const wakeConfigured = computed(() => homeFeed.wins.shownRecently || intentRan.value)
+const wins = computed(() => winsCard({ wins: homeFeed.wins, configured: wakeConfigured.value }))
+
+// === «Следующий шаг» ===
+const HIDE_KEY = 'oyan-next-step-hidden'
+function readHidden() {
+  try {
+    return JSON.parse(localStorage.getItem(HIDE_KEY) || '{}') || {}
+  } catch {
+    return {}
+  }
+}
+const hidden = ref(readHidden())
+
+function hideStep(kind) {
+  hidden.value = { ...hidden.value, [kind]: hideUntil(kind) }
+  try {
+    localStorage.setItem(HIDE_KEY, JSON.stringify(hidden.value))
+  } catch {
+    // без localStorage скроется до перезапуска
+  }
+}
+
+// Рефлексия хранится по дню UTC — как на экране рефлексии.
+const reflectedToday = computed(() => {
+  const today = new Date().toISOString().split('T')[0]
+  return store.reflections.some((r) => r.date === today)
+})
+
+const nextKind = computed(() => {
+  if (!feedReady.value || !store.habits.length) return null
+  return nextStep({
+    hour: hour.value,
+    reflectedToday: reflectedToday.value,
+    antiScrollSupported: antiScrollSupported(),
+    antiScrollConfigured: wakeConfigured.value,
+    inChallenge: challenges.mine.length > 0,
+    everJoined: homeFeed.everJoined || store.habits.some((h) => h.challengeId),
+    goals: store.goals.length,
+    hidden: hidden.value,
+    now: Date.now(),
+  })
+})
+
+// === Коуч ===
+// Без согласия на AI — фраза из данных на устройстве (в Anthropic ничего не
+// уходит): победы вчера, идущий челлендж, серия, процент за месяц; ничего не
+// подошло — фраза дня по кругу. С согласием — текст от AI с кэшем по ключу
+// «версия промпта | язык | день | состояние»: сменилось состояние (например,
+// день засчитан) — текст перегенерируется и не спорит с заголовком. Пока
+// текста нет — та же фраза из данных.
+const activeChallenge = computed(() => {
+  for (const c of challenges.mine) {
+    const s = challengeDay(c.start_date, c.days)
+    if (s.state === 'active') {
+      return { title: c.title, day: s.day, days: c.days, done: c.done_today || 0, members: c.members_count || 0 }
+    }
+  }
+  return null
+})
+const coachLine = computed(() => {
+  const found = coachTemplate({
+    state: main.value.state,
+    wins: wakeConfigured.value ? homeFeed.wins : null,
+    challenge: activeChallenge.value,
+    discipline: store.discipline,
+  })
+  if (found) {
+    const { key, params } = found
+    const words = {
+      wins: () => ({ word: plural(params.n, 'home.timesWord') }),
+      streak: () => ({ word: plural(params.k, 'home.dayWord') }),
+    }
+    return t(`home.coach.${key}`, { ...params, ...(words[key]?.() || {}) })
+  }
+  // Фраза дня не повторяет заголовок («Начни с малого.» уже крупно ниже).
+  const all = t('home.coachLines')
+  if (!Array.isArray(all)) return ''
+  const sentences = title.value.split(/(?<=[.!?])\s+/).filter(Boolean)
+  const lines = all.filter((l) => !sentences.some((x) => l.includes(x)))
+  const pool = lines.length ? lines : all
+  return pool[dailyIndex(pool.length)]
+})
 const greetingKey = computed(() => `v${GREETING_VERSION}|${locale.value}|${dayKey()}|${main.value.state}`)
-const subtitle = computed(() =>
-  store.aiGreetingKey === greetingKey.value && store.aiGreeting
-    ? store.aiGreeting
-    : t(`home.state.${main.value.state}.sub`),
+const coachText = computed(() =>
+  hasAiConsent() && store.aiGreetingKey === greetingKey.value && store.aiGreeting ? store.aiGreeting : coachLine.value,
 )
 
 let pendingKey = ''
 watch(
-  greetingKey,
-  (key) => {
-    if (store.aiGreetingKey === key || !hasAiConsent()) return
+  [greetingKey, feedReady],
+  ([key, ready]) => {
+    if (!ready || store.aiGreetingKey === key || !hasAiConsent()) return
     // Пауза: при входе данные сначала из кэша, потом с сервера, и состояние
     // может смениться за долю секунды — генерируем уже для устоявшегося.
     pendingKey = key
     setTimeout(async () => {
       if (pendingKey !== key || greetingKey.value !== key) return
       try {
-        const text = await generateGreeting({ state: main.value.state, title: title.value })
+        const text = await generateGreeting({
+          state: main.value.state,
+          title: title.value,
+          wins: wakeConfigured.value ? homeFeed.wins : null,
+        })
         if (text && greetingKey.value === key) store.setAiGreetingFor(text, key)
       } catch (e) {
-        // Нет сети или лимит — остаётся статичный текст, ошибку не показываем.
+        // Нет сети или лимит — остаётся фраза дня, ошибку не показываем.
         console.log('greeting error:', e)
       }
     }, 800)
   },
   { immediate: true },
 )
-
-// === Анти-скролл: баннер только на iOS и пока автоматизация ни разу не сработала ===
-const showAntiScrollAnnounce = ref(false)
-const antiScrollSetupOpen = ref(false)
-
-async function refreshAntiScrollAnnounce() {
-  if (!antiScrollSupported() || announceSnoozed()) return
-  showAntiScrollAnnounce.value = !(await antiScrollConfigured())
-}
-useScreenRefresh(refreshAntiScrollAnnounce)
-
-function dismissAntiScroll() {
-  snoozeAnnounce()
-  showAntiScrollAnnounce.value = false
-}
-
-function openAntiScroll() {
-  antiScrollSetupOpen.value = true
-}
-
-function antiScrollDone() {
-  antiScrollSetupOpen.value = false
-  showAntiScrollAnnounce.value = false
-}
 </script>
 
 <style scoped>
-/* Между блоками — 24px, внутри блоков — 12px, радиус карточек — 16px. */
+/* Между блоками — 24px, внутри блоков — 12px, радиус карточек — 16px.
+   Ровно одна заполненная кнопка — в главном блоке. */
 .home {
   padding: var(--home-top) 24px 100px;
   display: flex;
@@ -314,12 +361,6 @@ function antiScrollDone() {
   margin: 0;
   text-wrap: balance;
 }
-.subtitle {
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--text-2);
-  margin: 0;
-}
 .primary {
   margin-top: 4px;
   background: var(--accent);
@@ -338,27 +379,6 @@ function antiScrollDone() {
   opacity: 0.85;
   transform: scale(0.98);
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chip {
-  background: transparent;
-  border: 1px solid var(--line-2);
-  color: var(--accent);
-  font-size: 13px;
-  padding: 7px 12px;
-  border-radius: 20px;
-  cursor: pointer;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.chip:active {
-  background: var(--surface-2);
-}
 .text-link {
   align-self: flex-start;
   background: none;
@@ -370,10 +390,6 @@ function antiScrollDone() {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.all-habits {
-  align-self: center;
-  color: var(--text-2);
-}
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;
@@ -383,98 +399,36 @@ function antiScrollDone() {
   opacity: 0;
 }
 
-/* === Сделано сегодня === */
-.completed-section {
+/* === Коуч === */
+.coach {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.section-label {
-  font-size: 12px;
-  color: var(--text-2);
-  margin: 0;
-}
-.completed-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.completed-item {
+.coach-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--text-2);
+  gap: 8px;
 }
-.check {
-  color: var(--accent);
-  font-weight: 600;
+.coach-eye {
+  width: 26px;
+  height: auto;
 }
-.streak {
-  margin-left: auto;
+.coach-brand {
   font-size: 12px;
-  color: var(--accent);
-}
-
-/* === Анти-скролл === */
-.announce {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-.announce-body {
-  padding: 16px 44px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  cursor: pointer;
-}
-.announce-badge {
-  align-self: flex-start;
-  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.18em;
   color: var(--text-2);
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  padding: 3px 8px;
 }
-.announce-title {
-  margin: 4px 0 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--accent);
-}
-.announce-text {
+.coach-text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-mild);
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text-2);
-}
-/* Контурная: заполненная кнопка на главной одна — главное действие. */
-.announce-cta {
-  align-self: flex-start;
-  margin-top: 8px;
-  border: 1px solid var(--line-2);
-  color: var(--accent);
-  border-radius: 12px;
-  padding: 9px 16px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.announce-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  background: none;
-  border: none;
-  color: var(--text-3);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
 }
 </style>
+

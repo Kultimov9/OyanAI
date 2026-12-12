@@ -409,7 +409,7 @@ async function runConfirm() {
 .bar {
   height: 6px;
   border-radius: 6px;
-  background: var(--line-2);
+  background: var(--line);
   overflow: hidden;
 }
 .bar i {
@@ -418,9 +418,6 @@ async function runConfirm() {
   border-radius: 6px;
   background: var(--accent);
   transition: width 0.4s ease;
-}
-.bar.group i {
-  background: linear-gradient(90deg, #7c5cff, #ce5cff);
 }
 .primary {
   margin-top: 4px;

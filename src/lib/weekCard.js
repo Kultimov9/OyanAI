@@ -11,6 +11,8 @@ export const CARD_H = 1920
 const BG = '#0a0a0a'
 const CREAM = '#f5f0e8'
 const MUTED = '#9a9a92'
+// Пустая ячейка — тот же цвет, что у пустых клеток полосы дисциплины (--line).
+const LINE = '#242424'
 const FONT = 'Inter, -apple-system, "SF Pro Display", system-ui, sans-serif'
 
 const font = (weight, size) => `${weight} ${size}px ${FONT}`
@@ -105,13 +107,7 @@ export function drawWeekCard(canvas, card) {
   ctx.fillStyle = BG
   ctx.fillRect(0, 0, CARD_W, CARD_H)
 
-  // Мягкое фиолетовое свечение за знаком.
-  const aura = ctx.createRadialGradient(cx, 400, 0, cx, 400, 720)
-  aura.addColorStop(0, 'rgba(124, 92, 255, 0.2)')
-  aura.addColorStop(1, 'rgba(124, 92, 255, 0)')
-  ctx.fillStyle = aura
-  ctx.fillRect(0, 0, CARD_W, 1200)
-
+  // Фиолетовый — только в самом знаке Oyan, остальное монохром.
   drawRing(ctx, cx, 400, 240)
 
   ctx.textAlign = 'center'
@@ -161,14 +157,15 @@ export function drawWeekCard(canvas, card) {
     ctx.fillStyle = CREAM
     ctx.font = font(700, DISC.value * k)
     ctx.fillText(disc.value, cx, valueY)
-    // Семь точек недели: засчитанный день — кремовая, пустой — тёмная.
+    // Семь точек недели — как полоса дисциплины: засчитанный день кремовый,
+    // пустой — LINE, до регистрации — ещё темнее.
     const dotY = valueY + (40 + DISC.dot) * k
     const n = disc.dots.length
     for (let i = 0; i < n; i++) {
       const x = cx + (i - (n - 1) / 2) * DISC.step * k
       ctx.beginPath()
       ctx.arc(x, dotY, DISC.dot * k, 0, Math.PI * 2)
-      ctx.fillStyle = disc.dots[i] === 'done' ? CREAM : disc.dots[i] === 'before_signup' ? '#1e1e1e' : '#3d3d39'
+      ctx.fillStyle = disc.dots[i] === 'done' ? CREAM : disc.dots[i] === 'before_signup' ? '#161616' : LINE
       ctx.fill()
     }
     y += (discHeight + GAP) * k

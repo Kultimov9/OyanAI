@@ -131,15 +131,15 @@ onMounted(() => store.fetchMine())
   gap: 12px;
   padding: 16px;
   border-radius: 16px;
-  border: 1px solid rgba(124, 92, 255, 0.35);
-  background: linear-gradient(160deg, rgba(124, 92, 255, 0.12), transparent 70%), var(--surface);
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 .official-label {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #a98bff;
+  color: var(--text-2);
 }
 .official-row {
   display: flex;

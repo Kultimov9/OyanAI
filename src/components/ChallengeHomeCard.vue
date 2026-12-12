@@ -67,8 +67,7 @@ const pct = computed(() => {
   cursor: pointer;
 }
 .promo {
-  border-color: rgba(124, 92, 255, 0.35);
-  background: linear-gradient(160deg, rgba(124, 92, 255, 0.12), transparent 70%), var(--surface);
+  background: var(--surface);
   cursor: default;
 }
 .emoji {
@@ -87,7 +86,7 @@ const pct = computed(() => {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #a98bff;
+  color: var(--text-2);
 }
 .name {
   font-size: 16px;
@@ -103,14 +102,15 @@ const pct = computed(() => {
   height: 5px;
   margin-top: 4px;
   border-radius: 5px;
-  background: var(--line-2);
+  /* Как полоса дисциплины: светлое на тёмной дорожке. */
+  background: var(--line);
   overflow: hidden;
 }
 .bar i {
   display: block;
   height: 100%;
   border-radius: 5px;
-  background: linear-gradient(90deg, #7c5cff, #ce5cff);
+  background: var(--accent);
 }
 .check {
   flex: none;
@@ -120,8 +120,9 @@ const pct = computed(() => {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--ok);
-  color: #ffffff;
+  /* Монохром: светлый круг, тёмная галочка. */
+  background: var(--accent);
+  color: var(--bg);
   font-size: 14px;
   font-weight: 700;
 }

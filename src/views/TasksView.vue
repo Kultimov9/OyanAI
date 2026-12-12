@@ -275,6 +275,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
 import { useScreenRefresh } from '../composables/useScreenRefresh'
 import { t, formatDay } from '../i18n'
@@ -287,7 +288,8 @@ const store = useHabitsStore()
 useScreenRefresh(() => store.refresh())
 store.clearOldTasks()
 
-const activeTab = ref('tasks')
+// ?tab=goals — открыть сразу цели (например, из «Следующего шага» на главной).
+const activeTab = ref(useRoute().query.tab === 'goals' ? 'goals' : 'tasks')
 
 const newTask = ref('')
 const newGoalTitle = ref('')

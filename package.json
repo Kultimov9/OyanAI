@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
-    "test": "node --experimental-strip-types --no-warnings --test supabase/functions/_shared/discipline.test.ts"
+    "test": "node --experimental-strip-types --no-warnings --test supabase/functions/_shared/discipline.test.ts src/lib/homeFeed.test.js"
   },
   "dependencies": {
     "@capacitor-community/media": "^8.0.1",

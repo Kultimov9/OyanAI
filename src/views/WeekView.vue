@@ -384,7 +384,7 @@ onMounted(async () => {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  border: 10px solid var(--violet-track);
+  border: 10px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;

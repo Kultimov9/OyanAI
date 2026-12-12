@@ -126,6 +126,12 @@
     "You opened {app}" : {
       "comment" : "Запасной заголовок баннера",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You opened {app}"
+          }
+        },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,7 +141,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ты открыл {app}"
+            "value" : "Тянет в {app}?"
           }
         }
       }

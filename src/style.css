@@ -39,7 +39,6 @@
   /* Приподнятая заливка: пузырь AI, вторичные кнопки, чипы. В тёмной теме
      совпадает с --line-2, в светлой — мягче рамки. */
   --fill: #2a2a2a;
-  --violet-track: #2a2140;
   --danger-line: #3a2020;
   --ok: #22c55e;
   --pill-bg: #222222;
@@ -85,7 +84,6 @@
   --heat-2: #8f877a;
   --heat-3: #48433c;
   --fill: #ebe5da;
-  --violet-track: #e4dcf6;
   --danger-line: #f1cfcf;
   --ok: #16a34a;
   --pill-bg: #ffffff;

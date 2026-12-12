@@ -1,15 +1,8 @@
 <template>
   <!-- Дисциплина за 30 дней: процент, «25 из 30 дней» и полоса из 30 ячеек.
        Правило подсчёта — supabase/functions/_shared/discipline.ts.
-       large — крупнее, для «Привычки → Прогресс»;
-       compact — для главной: крупно процент, рядом подпись, без «25 из 30 дней»;
-       нажатие ведёт в «Прогресс». -->
-  <component
-    :is="compact ? 'button' : 'div'"
-    class="discipline"
-    :class="{ large, compact }"
-    @click="compact && router.push('/habits?tab=progress')"
-  >
+       large — крупнее, для «Привычки → Прогресс». На главной — HomeProgressCard. -->
+  <div class="discipline" :class="{ large }">
     <template v-if="d.eligible_days === 0">
       <p class="empty">{{ t('discipline.empty') }}</p>
     </template>
@@ -18,10 +11,6 @@
         {{ t('discipline.short', { done: d.done_days, total: d.eligible_days, word: dayWord }) }}
       </p>
     </template>
-    <p v-else-if="compact" class="pct-row">
-      <span class="pct">{{ d.pct }}%</span>
-      <span class="pct-label">{{ t('home.disciplineLabel') }}</span>
-    </p>
     <template v-else>
       <p class="main">{{ t('discipline.pct', { pct: d.pct }) }}</p>
       <p class="sub">{{ t('discipline.ofDays', { done: d.done_days, total: d.eligible_days, word: dayWord }) }}</p>
@@ -31,22 +20,19 @@
       <span v-for="(cell, i) in d.days" :key="i" class="cell" :class="cell" />
     </div>
     <p v-if="large" class="hint">{{ t('discipline.hint') }}</p>
-  </component>
+  </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
 import { PCT_MIN_DAYS } from '../lib/discipline'
 import { t, plural } from '../i18n'
 
 defineProps({
   large: { type: Boolean, default: false },
-  compact: { type: Boolean, default: false },
 })
 
-const router = useRouter()
 const store = useHabitsStore()
 const d = computed(() => store.discipline)
 const dayWord = computed(() => plural(d.value.eligible_days, 'discipline.dayWordOf'))
@@ -128,39 +114,6 @@ const ariaLabel = computed(() =>
 .large .cell {
   height: 26px;
   border-radius: 4px;
-}
-.compact {
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  gap: 0;
-}
-.compact:active {
-  background: var(--surface-hover);
-}
-.compact .cells {
-  margin-top: 12px;
-}
-.compact .main {
-  font-size: 15px;
-}
-.pct-row {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.pct {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--strong);
-}
-.pct-label {
-  font-size: 13px;
-  color: var(--text-2);
 }
 .hint {
   margin: 10px 0 0;

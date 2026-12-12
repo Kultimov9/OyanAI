@@ -1,4 +1,5 @@
-// Главный блок главного экрана: состояние, одна привычка для кнопки и чипы.
+// Главный блок главного экрана: состояние, одна привычка для кнопки и порядок
+// остальных невыполненных (список «Сегодня» — src/lib/homeFeed.js).
 // Без Vue и сети — только данные стора и дисциплина (discipline.ts).
 //
 // Состояния:
@@ -11,8 +12,6 @@
 
 import { shiftDay } from './discipline'
 
-// Чипов под кнопкой — не больше стольких.
-export const HOME_CHIPS = 3
 // «Чаще всего выполнялась» считаем за столько последних дней.
 const RECENT_DAYS = 14
 // В варианте «не два подряд» — короткая планка.
@@ -71,7 +70,8 @@ export function homeState({ habits, tasks, discipline, today, skipped }) {
     state,
     habit,
     minutes,
-    chips: ranked.slice(1, 1 + HOME_CHIPS),
+    // Все невыполненные в порядке предложения; первая — на кнопке.
+    ranked,
     pendingCount: pending.length,
   }
 }

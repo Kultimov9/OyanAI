@@ -730,8 +730,8 @@ function habitProgress(count) {
   margin-left: 6px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(124, 92, 255, 0.16);
-  color: #a98bff;
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
   font-size: 11px;
   font-weight: 600;
   vertical-align: 2px;
