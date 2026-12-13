@@ -254,6 +254,8 @@ onMounted(async () => {
         else if (data?.screen === 'pair') router.push('/habits')
         // «Итоги недели готовы» — воскресный пуш.
         else if (data?.screen === 'week') router.push('/week')
+        // «Первое дело» для привычки-галочки: таймер не нужен, ведём на главную.
+        else if (data?.screen === 'home') router.push('/')
         // Пинок в челлендже или кто-то вступил в мой челлендж.
         else if (data?.screen === 'challenge' && data.challenge_id) router.push(`/challenge/${data.challenge_id}`)
       },

@@ -27,10 +27,21 @@ type Dict = {
   // Челленджи: кто-то вступил (создателю) и пинок от участника.
   challengeJoined: string
   challengeNudge: string
+  // «Первое дело» — тем, кто не отметил ни одной привычки: первый и второй
+  // пуш новичку и разовый «обновление» для зарегистрированных раньше.
+  firstHabit1: string
+  firstHabit2: string
+  firstHabitUpdate: string
+  // То же для привычки-галочки (короче 2 минут): без минут и таймера.
+  firstHabit1Check: string
+  firstHabit2Check: string
+  firstHabitUpdateCheck: string
   // Формы счётных слов: [1, 2-4, 5+]. В английском две: [1, остальные].
   // В казахском форма одна.
   dayWord: string[]
   minuteWord: string[]
+  // Именительный падеж: «2 минуты чтения», «1 минута».
+  minuteWordNom: string[]
   promptLang: string
   promptExample: string
 }
@@ -52,9 +63,16 @@ const MESSAGES: Record<string, Dict> = {
     weeklyBody1: 'Один день — тоже начало. Посмотри свою неделю.',
     challengeJoined: '{nick} теперь в твоём челлендже «{title}»',
     challengeNudge: '{nick} напоминает: сегодня ещё «{title}»',
+    firstHabit1: 'Первая клетка ждёт. {minutes} {minuteWord} «{habit}» — и день засчитан.',
+    firstHabit2: 'Начать проще, чем кажется: {minutes} {minuteWord} «{habit}». Остальное потом.',
+    firstHabitUpdate: 'В Oyan теперь проще начать: {minutes} {minuteWord} на первое дело. «{habit}» — попробуем?',
+    firstHabit1Check: 'Первая клетка ждёт. Отметь «{habit}», когда сделаешь, — и день засчитан.',
+    firstHabit2Check: 'Начать проще, чем кажется: отметь «{habit}», когда сделаешь. Остальное потом.',
+    firstHabitUpdateCheck: 'В Oyan теперь проще начать: первое дело — просто отметить «{habit}». Попробуем?',
     dayWord: ['день', 'дня', 'дней'],
     // Родительный падеж после «с»: с 1 минуты, с 2 минут, с 5 минут.
     minuteWord: ['минуты', 'минут', 'минут'],
+    minuteWordNom: ['минута', 'минуты', 'минут'],
     promptLang: 'по-русски',
     promptExample: 'Три дня без чтения — бывает. Вернуться — это и есть дисциплина. 5 минут?',
   },
@@ -74,8 +92,15 @@ const MESSAGES: Record<string, Dict> = {
     weeklyBody1: 'Бір күн де — бастама. Аптаңды қара.',
     challengeJoined: '{nick} сенің «{title}» челленджіңе қосылды',
     challengeNudge: '{nick} еске салады: бүгін әлі «{title}»',
+    firstHabit1: 'Алғашқы шаршы күтіп тұр. «{habit}» — {minutes} {minuteWord}, және күн есептеледі.',
+    firstHabit2: 'Бастау ойлағаннан оңай: «{habit}» — {minutes} {minuteWord}. Қалғаны кейін.',
+    firstHabitUpdate: 'Oyan-да енді бастау оңайырақ: алғашқы іске {minutes} {minuteWord}. «{habit}» — байқап көреміз бе?',
+    firstHabit1Check: 'Алғашқы шаршы күтіп тұр. «{habit}» жасағанда белгіле — күн есептеледі.',
+    firstHabit2Check: 'Бастау ойлағаннан оңай: «{habit}» жасағанда белгіле. Қалғаны кейін.',
+    firstHabitUpdateCheck: 'Oyan-да енді бастау оңайырақ: алғашқы іс — тек «{habit}» белгілеу. Байқап көреміз бе?',
     dayWord: ['күн'],
     minuteWord: ['минуттан'],
+    minuteWordNom: ['минут'],
     promptLang: 'на казахском языке (қазақ тілінде)',
     promptExample: 'Оқусыз үш күн — болады. Қайта оралу — тәртіптің өзі. 5 минуттан бастаймыз ба?',
   },
@@ -95,8 +120,15 @@ const MESSAGES: Record<string, Dict> = {
     weeklyBody1: 'One day is a start too. Take a look at your week.',
     challengeJoined: '{nick} joined your challenge “{title}”',
     challengeNudge: '{nick} is nudging you: “{title}” is still waiting today',
+    firstHabit1: 'The first square is waiting. {minutes} {minuteWord} of “{habit}” and the day counts.',
+    firstHabit2: 'Starting is easier than it seems: {minutes} {minuteWord} of “{habit}”. The rest can wait.',
+    firstHabitUpdate: 'Starting in Oyan is easier now: {minutes} {minuteWord} for the first step. “{habit}” — shall we try?',
+    firstHabit1Check: 'The first square is waiting. Check off “{habit}” when it’s done, and the day counts.',
+    firstHabit2Check: 'Starting is easier than it seems: check off “{habit}” when it’s done. The rest can wait.',
+    firstHabitUpdateCheck: 'Starting in Oyan is easier now: the first step is just checking off “{habit}”. Shall we try?',
     dayWord: ['day', 'days'],
     minuteWord: ['minute', 'minutes'],
+    minuteWordNom: ['minute', 'minutes'],
     promptLang: 'на английском языке (in English)',
     promptExample: 'Three days without reading — it happens. Coming back is what discipline is. 5 minutes?',
   },

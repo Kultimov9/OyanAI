@@ -4,14 +4,22 @@
 // Порядок проверок выбран так, чтобы дорогие шаги (анализ привычек, запрос к
 // AI) выполнялись только для тех, кому пуш реально можно отправить.
 //
+// Вторая ветка — «первое дело» (push_log.type = 'first_habit'): для тех, у кого
+// есть привычки, но нет ни одной отметки. Правила — в _shared/firstHabit.ts.
+// Вариант «обновление» для старых аккаунтов включается секретом
+// FIRST_HABIT_UPDATE=1 (после выхода релиза в App Store); по умолчанию выключен.
+//
 // dry_run: { "dry_run": true, "user_id": "…", "lang"?: "ru" | "kk" | "en" } с тем
 // же секретом — проходит те же проверки для одного пользователя (без окна
 // отправки), считает текст и возвращает его. Ничего не отправляет и не пишет:
 // ни в push_log, ни в кэш AI-текстов. lang — проверить тексты на другом языке.
+// Для пользователя без отметок dry_run идёт по ветке «первое дело» и
+// показывает текст варианта, даже если отправка сейчас не прошла бы.
 
 import { admin, sendPush, checkSecret, json } from '../_shared/push.ts'
 import { dict, fill, langOf, plural } from '../_shared/i18n.ts'
 import { canSend, logPush, unlogPush } from '../_shared/limits.ts'
+import { hasAnyCompletion, planFirstHabit, type FirstHabitPlan } from '../_shared/firstHabit.ts'
 
 // Часовой пояс пользователей. Пока один для всех — см. ТЗ.
 const TZ_OFFSET_HOURS = 5
@@ -28,10 +36,16 @@ const MIN_PAST_COMPLETIONS = 2
 
 const DAY_MS = 86_400_000
 
+// «Первое дело» для аккаунтов старше 7 дней — только после релиза.
+const FIRST_HABIT_UPDATE = Deno.env.get('FIRST_HABIT_UPDATE') === '1'
+
+const HABIT_COLUMNS = 'id, name, duration, context, completed_dates, created_at'
+
 type Habit = {
   id: string
   name: string
   duration: number | null
+  context: string | null
   completed_dates: string[] | null
   created_at: string
 }
@@ -83,6 +97,50 @@ function fallbackText(lang: string, name: string, idleDays: number, minutes: num
 }
 
 type Pick = { habit: Habit; idleDays: number; best: number }
+
+// ── «Первое дело» ───────────────────────────────────────────────────────────
+
+const FIRST_HABIT_KEYS = { first: 'firstHabit1', second: 'firstHabit2', update: 'firstHabitUpdate' } as const
+const FIRST_HABIT_CHECK_KEYS = {
+  first: 'firstHabit1Check',
+  second: 'firstHabit2Check',
+  update: 'firstHabitUpdateCheck',
+} as const
+
+function firstHabitText(lang: string, plan: FirstHabitPlan): string {
+  const d = dict(lang)
+  const keys = plan.checkbox ? FIRST_HABIT_CHECK_KEYS : FIRST_HABIT_KEYS
+  return fill(d[keys[plan.variant || 'first']], {
+    habit: plan.habit?.name || d.habitFallback,
+    minutes: plan.minutes,
+    minuteWord: plural(plan.minutes, d.minuteWordNom),
+  })
+}
+
+// Привычка с таймером — тот же формат, что у reengage: и старые версии
+// приложения откроют таймер на нужной привычке с нужными минутами.
+// Галочка — screen 'home': таймер не нужен; старые версии такой экран не знают
+// и просто открывают приложение.
+function firstHabitPayload(plan: FirstHabitPlan, pushId: string | null) {
+  const base = { habit_id: plan.habit?.id, push_id: pushId, push_type: 'first_habit' }
+  return plan.checkbox ? { screen: 'home', ...base } : { screen: 'reengage', minutes: plan.minutes, ...base }
+}
+
+// Дата регистрации и прошлые пуши «первое дело» — всё, что нужно правилу
+// сверх привычек.
+async function firstHabitPlan(db: ReturnType<typeof admin>, userId: string, habits: Habit[], now: Date) {
+  const [{ data: profile }, { data: log }] = await Promise.all([
+    db.from('profiles').select('created_at').eq('id', userId).maybeSingle(),
+    db.from('push_log').select('sent_at').eq('user_id', userId).eq('type', 'first_habit'),
+  ])
+  return planFirstHabit({
+    habits,
+    accountCreatedAt: profile?.created_at || null,
+    sentAt: (log || []).map((r: { sent_at: string }) => r.sent_at),
+    now,
+    updateEnabled: FIRST_HABIT_UPDATE,
+  })
+}
 
 // Привычки, к которым давно не возвращались: не новые, были выполнены хотя бы
 // дважды и простаивают не меньше MIN_IDLE_DAYS дней.
@@ -239,6 +297,34 @@ async function dryRun(db: ReturnType<typeof admin>, now: Date, userId: string, l
     .gte('created_at', dayStart.toISOString())
   if (opens && opens > 0) wouldSkip.push('opened_today')
 
+  const { data: habits } = await db.from('habits').select(HABIT_COLUMNS).eq('user_id', userId)
+  const all = (habits || []) as Habit[]
+
+  if (!hasAnyCompletion(all)) {
+    const decision = await canSend(db, userId, 'first_habit', dayStart.toISOString())
+    if (!decision.allow) wouldSkip.push(decision.reason)
+    const plan = await firstHabitPlan(db, userId, all, now)
+    if (plan.skip) wouldSkip.push(plan.skip)
+    const lang = langOverride || (await langOf(db, userId))
+    return json({
+      ok: true,
+      dry_run: true,
+      branch: 'first_habit',
+      user_id: userId,
+      lang,
+      would_send: wouldSkip.length === 0,
+      would_skip: wouldSkip,
+      variant: plan.variant,
+      update_enabled: FIRST_HABIT_UPDATE,
+      habit: plan.habit?.name || null,
+      habit_id: plan.habit?.id || null,
+      checkbox: plan.checkbox,
+      minutes: plan.minutes,
+      text: plan.habit ? firstHabitText(lang, plan) : null,
+      payload: plan.habit ? firstHabitPayload(plan, null) : null,
+    })
+  }
+
   const decision = await canSend(db, userId, 'reengage', dayStart.toISOString())
   if (!decision.allow) wouldSkip.push(decision.reason)
 
@@ -258,11 +344,6 @@ async function dryRun(db: ReturnType<typeof admin>, now: Date, userId: string, l
     }
   }
 
-  const { data: habits } = await db
-    .from('habits')
-    .select('id, name, duration, completed_dates, created_at')
-    .eq('user_id', userId)
-  const all = (habits || []) as Habit[]
   const candidates = abandoned(all, now, today)
   let pick: Pick | null = null
   if (candidates.length) {
@@ -312,6 +393,7 @@ async function dryRun(db: ReturnType<typeof admin>, now: Date, userId: string, l
   return json({
     ok: true,
     dry_run: true,
+    branch: 'reengage',
     user_id: userId,
     lang,
     would_send: wouldSkip.length === 0,
@@ -350,7 +432,8 @@ Deno.serve(async (req) => {
   const today = localDate(now)
   // noConsent — пуши, отправленные с шаблонным текстом из-за отсутствия согласия
   // на AI. Это не пропуск: уведомление всё равно уходит.
-  const stats = { checked: 0, sent: 0, noConsent: 0, skipped: {} as Record<string, number> }
+  // firstHabit — сколько из sent ушло по ветке «первое дело».
+  const stats = { checked: 0, sent: 0, firstHabit: 0, noConsent: 0, skipped: {} as Record<string, number> }
   const skip = (reason: string) => {
     stats.skipped[reason] = (stats.skipped[reason] || 0) + 1
   }
@@ -372,6 +455,42 @@ Deno.serve(async (req) => {
       .gte('created_at', dayStart.toISOString())
     if (opens && opens > 0) {
       skip('opened_today')
+      continue
+    }
+
+    const { data: habits } = await db.from('habits').select(HABIT_COLUMNS).eq('user_id', userId)
+    const all = (habits || []) as Habit[]
+
+    // Ни одной отметки — возвращаться не к чему, зовём сделать первое дело.
+    if (!hasAnyCompletion(all)) {
+      const plan = await firstHabitPlan(db, userId, all, now)
+      if (plan.skip || !plan.habit) {
+        skip(plan.skip || 'no_habits')
+        continue
+      }
+      const decision = await canSend(db, userId, 'first_habit', dayStart.toISOString())
+      if (!decision.allow) {
+        skip(decision.reason)
+        continue
+      }
+      const lang = await langOf(db, userId)
+      const logId = await logPush(db, userId, 'first_habit', hour)
+      if (!logId) {
+        skip('log_failed')
+        continue
+      }
+      const res = await sendPush({
+        user_id: userId,
+        body: firstHabitText(lang, plan),
+        data: firstHabitPayload(plan, logId),
+      })
+      if (res.ok && !('skipped' in res)) {
+        stats.sent++
+        stats.firstHabit++
+      } else {
+        await unlogPush(db, logId)
+        skip('push_failed')
+      }
       continue
     }
 
@@ -410,12 +529,7 @@ Deno.serve(async (req) => {
     }
 
     // Заброшенные привычки.
-    const { data: habits } = await db
-      .from('habits')
-      .select('id, name, duration, completed_dates, created_at')
-      .eq('user_id', userId)
-
-    const candidates = abandoned((habits || []) as Habit[], now, today)
+    const candidates = abandoned(all, now, today)
 
     if (!candidates.length) {
       skip('no_abandoned_habits')
