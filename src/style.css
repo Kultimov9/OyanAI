@@ -187,3 +187,59 @@ html.platform-android {
   overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;
 }
+
+/* Экран «Что-то пошло не так» (src/lib/boot.js): поверх всего, в цветах
+   темы; рисуется без Vue. */
+.crash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+  background: var(--bg);
+  color: var(--strong);
+}
+.crash-screen h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+}
+.crash-screen p {
+  font-size: 15px;
+  color: var(--text-2);
+  margin: 0 0 12px;
+  max-width: 300px;
+}
+.crash-screen button {
+  width: 100%;
+  max-width: 320px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Отладочная сборка: еле заметная кнопка перезагрузки WebView. */
+.dev-reload {
+  position: fixed;
+  left: 4px;
+  bottom: calc(env(safe-area-inset-bottom) + 4px);
+  z-index: 9999;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-3);
+  opacity: 0.35;
+  font-size: 14px;
+}

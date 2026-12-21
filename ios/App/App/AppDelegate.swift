@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -51,4 +52,27 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 
+}
+
+// Главный экран приложения (Main.storyboard). Отличие от стандартного —
+// WebView, который всегда прозрачен.
+//
+// Пока страница не отрисовала первый кадр, непрозрачный WKWebView показывает
+// белый фон. Capacitor прячет его только на самой первой загрузке, а когда iOS
+// выгружает процесс WebView в фоне, Capacitor перезагружает страницу уже
+// непрозрачной — и при возврате в приложение человек видел белый экран.
+// Прозрачный WebView показывает под собой backgroundColor из
+// capacitor.config.json (#0a0a0a) при любой загрузке.
+class MainViewController: CAPBridgeViewController {
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        return TransparentWebView(frame: frame, configuration: configuration)
+    }
+}
+
+final class TransparentWebView: WKWebView {
+    // Capacitor возвращает isOpaque = true после первой загрузки — игнорируем.
+    override var isOpaque: Bool {
+        get { false }
+        set {}
+    }
 }

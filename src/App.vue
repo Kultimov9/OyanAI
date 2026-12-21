@@ -27,7 +27,7 @@ import { initPush } from './composables/usePush'
 import { useHabitsStore } from './stores/habits'
 import { usePairsStore } from './stores/pairs'
 import { useFriendsStore } from './stores/friends'
-import { supabase } from './lib/supabase'
+import { supabase, storedSession } from './lib/supabase'
 import { logLoginEvent, setupResumeTracking } from './lib/loginEvents'
 import { logEvent } from './composables/useAnalytics'
 import { nudgeToast, appToast, avatarViewer } from './composables/uiState'
@@ -188,14 +188,32 @@ CapApp.addListener('pause', () => {
   router.replace('/')
 })
 
+// Сессию не удалось обновить (отозвана, пароль сменён) — на вход, а не
+// пустой экран. Смотрим не только на SIGNED_OUT: он может прийти ещё до
+// подписки (при старте), тогда первым событием будет INITIAL_SESSION без
+// сессии. Решаем по хранилищу: без сети сессия в нём остаётся — приложение
+// работает из кэша. Внутри обработчика никаких запросов к auth: только переход.
+supabase.auth.onAuthStateChange(() => {
+  if (!storedSession() && router.currentRoute.value.path !== '/auth') router.replace('/auth')
+})
+
 onMounted(async () => {
   const store = useHabitsStore()
 
   // Холодный старт по ссылке перехвата: appUrlOpen к этому моменту мог уже
-  // пройти мимо, поэтому ссылку запуска спрашиваем явно.
+  // пройти мимо, поэтому ссылку запуска спрашиваем явно. После перезагрузки
+  // WebView getLaunchUrl отдаёт ту же старую ссылку — её не повторяем
+  // (sessionStorage переживает перезагрузку, но не новый запуск).
   try {
     const launch = await CapApp.getLaunchUrl()
-    if (launch?.url) routeWake(launch.url)
+    let seen = null
+    try {
+      seen = sessionStorage.getItem('oyan-launch-url')
+      if (launch?.url) sessionStorage.setItem('oyan-launch-url', launch.url)
+    } catch {
+      // без sessionStorage — как раньше
+    }
+    if (launch?.url && launch.url !== seen) routeWake(launch.url)
   } catch {
     // в браузере ссылки запуска нет — это нормально
   }
@@ -208,17 +226,39 @@ onMounted(async () => {
   document.body.style.height = '100%'
   document.body.style.overflow = 'hidden'
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession()
+  // Сессия с устройства: сеть не ждём (см. router/index.js).
+  const session = storedSession()
   if (session) {
     // Открытие приложения с активной сессией — считаем как вход (для аналитики).
     logLoginEvent()
     logEvent('app_open')
 
-    // Тот же общий промис, что ждёт router guard — данные точно на месте,
-    // и двойной загрузки не происходит.
-    await store.ensureLoaded()
+    const pairs = usePairsStore()
+    const friends = useFriendsStore()
+
+    // Возврат из фона: данные могли измениться на другом устройстве. Троттлинг,
+    // чтобы частые переключения приложений не устраивали шквал запросов.
+    // Регистрируем до любых ожиданий: раньше слушатель появлялся только после
+    // загрузки данных, и если она зависала, возврат из фона ничего не чинил.
+    let lastResumeFetch = Date.now()
+    CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) return
+      // Напоминания перепланируем при каждом возврате: за время в фоне мог
+      // смениться день, и тогда «засчитано сегодня» и вариант «дважды» другие.
+      scheduleDailyReminders()
+      if (Date.now() - lastResumeFetch < RESUME_THROTTLE_MS) return
+      lastResumeFetch = Date.now()
+      // Данные с другого устройства могли засчитать день — перепланируем ещё раз.
+      store
+        .refresh()
+        .then(() => scheduleDailyReminders())
+        .catch(() => {})
+      pairs.fetchPairs()
+      friends.fetchFriends()
+    })
+
+    // Сеть вернулась — отправляем то, что сделано без неё (src/lib/outbox.js).
+    window.addEventListener('online', () => store.flushOutbox().catch(() => {}))
 
     // Анти-скролл: баннер показывает нативная часть, а привычки, задачи и
     // рефлексии живут здесь. Держим снимок в актуальном виде: при любой их
@@ -263,7 +303,6 @@ onMounted(async () => {
     })
 
     // Подписка на подталкивания друзей: тост в приложении + локальный пуш.
-    const pairs = usePairsStore()
     pairs.subscribeNudges(({ pairId, challengeId, habitId, habitName, fromName }) => {
       nudgeToast.value = { pairId, challengeId, habitId, habitName, fromName }
       notifyNudge(fromName, habitName)
@@ -277,7 +316,6 @@ onMounted(async () => {
     })
 
     // Друзья: запросы в друзья.
-    const friends = useFriendsStore()
     friends.fetchFriends()
     friends.subscribeFriends(() => {
       const text = t('toast.friendRequest')
@@ -285,22 +323,9 @@ onMounted(async () => {
       notifyInfo(text)
     })
 
-    // Возврат из фона: данные могли измениться на другом устройстве. Троттлинг,
-    // чтобы частые переключения приложений не устраивали шквал запросов.
-    let lastResumeFetch = Date.now()
-    CapApp.addListener('appStateChange', ({ isActive }) => {
-      if (!isActive) return
-      // Напоминания перепланируем при каждом возврате: за время в фоне мог
-      // смениться день, и тогда «засчитано сегодня» и вариант «дважды» другие.
-      scheduleDailyReminders()
-      if (Date.now() - lastResumeFetch < RESUME_THROTTLE_MS) return
-      lastResumeFetch = Date.now()
-      // Данные с другого устройства могли засчитать день — перепланируем ещё раз.
-      store.refresh().then(() => scheduleDailyReminders())
-      pairs.fetchPairs()
-      friends.fetchFriends()
-    })
-
+    // Уведомления (и AI-уведомления на сегодня) — по свежим данным, когда
+    // они загрузятся; экран их не ждёт.
+    await store.ensureLoaded().catch(() => false)
     await refreshNotifications()
 
     // Сменили язык — уведомления, запланированные на старом, переписываем на

@@ -9,7 +9,7 @@ let lastOpenAt = Date.now()
 // Версия приложения в виде 'iOS 1.0.5 (40)' — админка показывает её по каждому юзеру.
 // В вебе getInfo не реализован, там версии нет: возвращаем null.
 let appVersion
-async function getAppVersion() {
+export async function getAppVersion() {
   if (appVersion !== undefined) return appVersion
   if (!Capacitor.isNativePlatform()) return (appVersion = null)
   try {

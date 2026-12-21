@@ -32,6 +32,14 @@ export const messages = {
       delete: 'Жою',
       offline: 'Интернет жоқ',
       online: 'Интернет қайта қосылды',
+      // Әрекет желісіз жасалды — кезекте тұр, желі қосылғанда жіберіледі.
+      savedOffline: 'Интернет жоқ — байланыс болғанда сақтаймыз',
+    },
+    // Қосымша құлады немесе 8 секундта ашылмады (src/lib/boot.js).
+    crash: {
+      title: 'Бірдеңе дұрыс болмады',
+      text: 'Қосымшаны қайта іске қос — деректерің орнында.',
+      restart: 'Қайта іске қосу',
     },
     profile: {
       title: 'Профиль',
@@ -785,6 +793,11 @@ export const messages = {
       shortDone: '{n} мин өтті — әдет есептелді',
       continueTo: '{n} минутқа дейін жалғастыру',
       enough: 'Бүгінге жетеді',
+      // Таймер қосымша жабық тұрғанда аяқталды.
+      expired: 'Қосымша жабық тұрғанда уақыт бітті.',
+      expiredAsk: '«{habit}» есептелсін бе?',
+      expiredYes: 'Есептеу',
+      expiredNo: 'Есептемеу',
     },
     progress: {
       title: 'Прогресс',
@@ -819,6 +832,14 @@ export const messages = {
       delete: 'Удалить',
       offline: 'Нет подключения к интернету',
       online: 'Снова в сети',
+      // Действие сделано без сети — ждёт в очереди и уйдёт, когда сеть вернётся.
+      savedOffline: 'Нет соединения — сохраним, когда появится интернет',
+    },
+    // Приложение упало или не открылось за 8 секунд (src/lib/boot.js).
+    crash: {
+      title: 'Что-то пошло не так',
+      text: 'Перезапусти приложение — данные на месте.',
+      restart: 'Перезапустить',
     },
     profile: {
       title: 'Профиль',
@@ -1558,6 +1579,11 @@ export const messages = {
       shortDone: '{n} мин есть — привычка засчитана',
       continueTo: 'Продолжить до {n} мин',
       enough: 'Хватит на сегодня',
+      // Таймер закончился, пока приложение было закрыто.
+      expired: 'Время вышло, пока приложение было закрыто.',
+      expiredAsk: 'Засчитать «{habit}»?',
+      expiredYes: 'Засчитать',
+      expiredNo: 'Не засчитывать',
     },
     progress: {
       title: 'Прогресс',
@@ -1593,6 +1619,12 @@ export const messages = {
       delete: 'Delete',
       offline: 'No internet connection',
       online: 'Back online',
+      savedOffline: 'No connection — we’ll save it once you’re back online',
+    },
+    crash: {
+      title: 'Something went wrong',
+      text: 'Restart the app — your data is safe.',
+      restart: 'Restart',
     },
     profile: {
       title: 'Profile',
@@ -2349,6 +2381,10 @@ export const messages = {
       shortDone: '{n} min done — habit counted',
       continueTo: 'Keep going to {n} min',
       enough: 'That’s enough for today',
+      expired: 'Time ran out while the app was closed.',
+      expiredAsk: 'Count “{habit}”?',
+      expiredYes: 'Count it',
+      expiredNo: 'Don’t count',
     },
     progress: {
       title: 'Progress',

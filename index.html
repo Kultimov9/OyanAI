@@ -9,10 +9,28 @@
     />
 
     <title>Vite App</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Никаких внешних <link>/<script>: таблица стилей с чужого домена
+         блокирует первую отрисовку и запуск приложения, пока не ответит сеть.
+         Шрифт Inter лежит в src/assets/fonts. -->
+    <!-- Фон до загрузки CSS — сразу в цвет темы, чтобы ни при старте, ни при
+         перезагрузке WebView не мелькал белый. Тема — как в useTheme.js. -->
+    <style>
+      html,
+      body {
+        background: #0a0a0a;
+      }
+      html.boot-light,
+      html.boot-light body {
+        background: #f4efe7;
+      }
+    </style>
+    <script>
+      try {
+        var t = localStorage.getItem('oyan-theme')
+        var light = t === 'light' || (t === 'system' && matchMedia('(prefers-color-scheme: light)').matches)
+        if (light) document.documentElement.classList.add('boot-light')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

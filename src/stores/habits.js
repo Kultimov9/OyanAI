@@ -1,5 +1,8 @@
 import { defineStore } from 'pinia'
-import { supabase } from '../lib/supabase'
+import { supabase, storedSession } from '../lib/supabase'
+import { isNetworkError } from '../lib/net'
+import { readOutbox, enqueue, removeFromOutbox, applyPending, clearOutbox } from '../lib/outbox'
+import { statusPill } from '../composables/uiState'
 import { logEvent } from '../composables/useAnalytics'
 import { t, syncProfileLocale } from '../i18n'
 import { useFriendsStore } from './friends'
@@ -17,6 +20,36 @@ let loadPromise = null
 // завершения: нужен только чтобы схлопнуть параллельные refresh() (переход между
 // экранами + возврат из фона), а не чтобы кэшировать результат навсегда.
 let refreshPromise = null
+
+// Текущая отправка очереди изменений без сети (src/lib/outbox.js).
+let flushPromise = null
+// Сообщение «сохраним, когда появится интернет» — не чаще раза в полминуты.
+let queuedNoticeAt = 0
+
+// Итог дня: обновить запись за этот день или создать. Возвращает ответ
+// Supabase ({ error, status }) — по нему решают, ставить ли в очередь.
+async function writeReflection(userId, data) {
+  const found = await supabase
+    .from('reflections')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('date', data.date)
+    .maybeSingle()
+  if (found.error) return found
+  const values = { mood: data.mood, obstacles: data.obstacles, note: data.note }
+  if (found.data) return supabase.from('reflections').update(values).eq('id', found.data.id)
+  return supabase.from('reflections').insert({ user_id: userId, date: data.date, ...values })
+}
+
+// Одно изменение из очереди. Задача — upsert: если прошлая попытка дошла до
+// базы, а ответ потерялся, повтор не упадёт на дубликате.
+function sendOp(op, userId) {
+  if (op.kind === 'reflection') return writeReflection(userId, op.values)
+  if (op.table === 'tasks' && op.kind === 'insert') {
+    return supabase.from('tasks').upsert({ id: op.id, user_id: userId, ...op.values })
+  }
+  return supabase.from(op.table).update(op.values).eq('id', op.id)
+}
 
 export const useHabitsStore = defineStore('habits', {
   state: () => ({
@@ -108,22 +141,34 @@ export const useHabitsStore = defineStore('habits', {
 
   actions: {
     // === Загрузка всех данных пользователя ===
+    // true — данные загружены; false — нет сессии или сети: тогда всё, что
+    // на устройстве, остаётся как было (кэш не затирается пустыми списками).
     async fetchAll() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) return
+      // Пользователь — из сессии на устройстве. auth.getUser() — это запрос в
+      // сеть, а без ответа на него старт приложения стоял на пустом экране.
+      // Подлинность токена всё равно проверяет база на каждом запросе ниже.
+      const user = storedSession()?.user
+      if (!user) return false
       this.userId = user.id
 
-      const [habitsRes, tasksRes, goalsRes, reflectionsRes, profileRes] = await Promise.all([
+      // Сначала — то, что ждало сети: иначе свежая загрузка вернула бы старое.
+      await this.flushOutbox()
+
+      const results = await Promise.all([
         supabase.from('habits').select('*').eq('user_id', user.id),
         supabase.from('tasks').select('*').eq('user_id', user.id),
         supabase.from('goals').select('*').eq('user_id', user.id),
         supabase.from('reflections').select('*').eq('user_id', user.id),
         supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       ])
+      const failed = results.find((r) => r.error)
+      if (failed) {
+        console.log('fetchAll error:', failed.error)
+        return false
+      }
+      const [habitsRes, tasksRes, goalsRes, reflectionsRes, profileRes] = results
 
-      this.habits = (habitsRes.data || []).map((h) => ({
+      const habits = (habitsRes.data || []).map((h) => ({
         id: h.id,
         name: h.name,
         emoji: h.emoji,
@@ -136,7 +181,7 @@ export const useHabitsStore = defineStore('habits', {
         // Привычка группового челленджа: название и длительность задаёт он.
         challengeId: h.challenge_id || null,
       }))
-      this.tasks = (tasksRes.data || []).map((t) => ({
+      const tasks = (tasksRes.data || []).map((t) => ({
         id: t.id,
         text: t.text,
         done: t.done,
@@ -150,13 +195,18 @@ export const useHabitsStore = defineStore('habits', {
         deadline: g.deadline,
         steps: g.steps || [],
       }))
-      this.reflections = (reflectionsRes.data || []).map((r) => ({
+      const reflections = (reflectionsRes.data || []).map((r) => ({
         date: r.date,
         mood: r.mood,
         // Ключи (no_time, phone…); строки от старых версий тоже переводятся.
         obstacles: normalizeObstacles(r.obstacles),
         note: r.note,
       }))
+      // Изменения, которые ещё не дошли до базы, — поверх загруженного.
+      applyPending({ habits, tasks, reflections })
+      this.habits = habits
+      this.tasks = tasks
+      this.reflections = reflections
       this.onboarded = profileRes.data?.onboarded || false
       this.username = profileRes.data?.username || null
       this.avatarUrl = profileRes.data?.avatar_url || null
@@ -184,15 +234,79 @@ export const useHabitsStore = defineStore('habits', {
             if (error) console.log('profile email upsert error:', error)
           })
       }
+      return true
+    },
+
+    // Есть ли на устройстве данные этого пользователя, чтобы сразу показать
+    // экран, не дожидаясь сети.
+    hasCacheFor(userId) {
+      return Boolean(userId) && this.userId === userId && (this.onboarded || this.habits.length > 0)
+    },
+
+    // Отправить то, что ждало сети. Сетевая ошибка — остановиться и ждать
+    // следующего раза; другая ошибка (данные не приняты) — выбросить
+    // изменение, иначе оно повторялось бы вечно.
+    async flushOutbox() {
+      if (flushPromise) return flushPromise
+      if (!this.userId || !readOutbox().length) return
+      flushPromise = (async () => {
+        for (const op of readOutbox()) {
+          const res = await sendOp(op, this.userId)
+          if (!res.error) {
+            removeFromOutbox(op.key)
+            continue
+          }
+          if (isNetworkError(res.error, res.status)) break
+          console.error('outbox: dropped', op.key, res.error)
+          removeFromOutbox(op.key)
+        }
+      })().finally(() => {
+        flushPromise = null
+      })
+      return flushPromise
+    },
+
+    // Записать изменение в базу, а без сети — поставить в очередь и сказать
+    // об этом. Если по этому объекту что-то уже ждёт в очереди, пишем туда
+    // же: прямая запись обогнала бы ждущую, и та потом затёрла бы новое.
+    async writeOrQueue(op, write) {
+      if (readOutbox().some((o) => o.key === op.key)) {
+        enqueue(op)
+        this.flushOutbox()
+        return { queued: true }
+      }
+      const res = await write()
+      if (res.error && isNetworkError(res.error, res.status)) {
+        enqueue(op)
+        if (Date.now() - queuedNoticeAt > 30_000) {
+          queuedNoticeAt = Date.now()
+          statusPill.value = { text: t('common.savedOffline'), tone: 'bad' }
+        }
+        return { queued: true }
+      }
+      return res
     },
 
     // Загружает данные из Supabase один раз за сессию. Используется роутером и
     // App.vue, чтобы решение о редиректе принималось только после загрузки.
     // force=true сбрасывает кэш (например, после входа под другим аккаунтом).
+    // Неудачная загрузка (нет сети) не запоминается: следующий вызов
+    // попробует снова, а не вернёт навсегда зависший или пустой результат.
     async ensureLoaded(force = false) {
       if (force) loadPromise = null
-      if (!loadPromise) loadPromise = this.fetchAll()
-      await loadPromise
+      if (!loadPromise) {
+        loadPromise = this.fetchAll().then(
+          (ok) => {
+            if (!ok) loadPromise = null
+            return ok
+          },
+          (e) => {
+            loadPromise = null
+            throw e
+          },
+        )
+      }
+      return loadPromise
     },
 
     // Перезагрузка данных при входе на экран и возврате из фона. В отличие от
@@ -231,6 +345,7 @@ export const useHabitsStore = defineStore('habits', {
       }
       await supabase.auth.signOut()
       loadPromise = null
+      clearOutbox()
       this.userId = null
       this.email = null
       this.username = null
@@ -375,18 +490,15 @@ export const useHabitsStore = defineStore('habits', {
           .then(({ notePushLedToCompletion }) => notePushLedToCompletion())
           .catch(() => {})
 
-        const { error } = await supabase
-          .from('habits')
-          .update({
-            completed_dates: habit.completedDates,
-            streak: habit.streak,
-          })
-          .eq('id', id)
-        if (error) console.error('completeHabit error:', error)
+        const values = { completed_dates: [...habit.completedDates], streak: habit.streak }
+        const res = await this.writeOrQueue({ key: `habit:${id}`, table: 'habits', kind: 'update', id, values }, () =>
+          supabase.from('habits').update(values).eq('id', id),
+        )
+        if (res.error) console.error('completeHabit error:', res.error)
 
         // Привычка челленджа: чекин уже записал триггер в базе — обновляем
         // «сегодня сделали» и ловим первую отметку после вступления.
-        if (habit.challengeId && !error) {
+        if (habit.challengeId && !res.error && !res.queued) {
           import('./challenges')
             .then(({ useChallengesStore }) => useChallengesStore().onHabitCompleted(habit, today))
             .catch(() => {})
@@ -480,17 +592,18 @@ export const useHabitsStore = defineStore('habits', {
         remind: Boolean(remindTime),
       })
       if (remindTime) this.rescheduleTaskReminders()
-      const { error } = await supabase.from('tasks').insert({
-        id,
-        user_id: this.userId,
+      const values = {
         text,
         done: false,
         date,
         // Поле только при напоминании: обычные задачи сохраняются и там, где
         // колонку remind_time ещё не добавили.
         ...(remindTime ? { remind_time: remindTime } : {}),
-      })
-      if (error) console.error('addTask error:', error)
+      }
+      const res = await this.writeOrQueue({ key: `task:${id}`, table: 'tasks', kind: 'insert', id, values }, () =>
+        supabase.from('tasks').insert({ id, user_id: this.userId, ...values }),
+      )
+      if (res.error) console.error('addTask error:', res.error)
     },
 
     async toggleTask(id) {
@@ -512,8 +625,10 @@ export const useHabitsStore = defineStore('habits', {
         // Выполненная задача тоже засчитывает день (и снятая — может «отменить»).
         this.rescheduleDailyReminders()
         if (task.remindTime) this.rescheduleTaskReminders()
-        const { error } = await supabase.from('tasks').update(patch).eq('id', id)
-        if (error) console.error('toggleTask error:', error)
+        const res = await this.writeOrQueue({ key: `task:${id}`, table: 'tasks', kind: 'update', id, values: patch }, () =>
+          supabase.from('tasks').update(patch).eq('id', id),
+        )
+        if (res.error) console.error('toggleTask error:', res.error)
       }
     },
 
@@ -614,33 +729,10 @@ export const useHabitsStore = defineStore('habits', {
         has_note: Boolean(data.note),
       })
 
-      const { data: existing } = await supabase
-        .from('reflections')
-        .select('id')
-        .eq('user_id', this.userId)
-        .eq('date', data.date)
-        .maybeSingle()
-
-      if (existing) {
-        const { error } = await supabase
-          .from('reflections')
-          .update({
-            mood: data.mood,
-            obstacles: data.obstacles,
-            note: data.note,
-          })
-          .eq('id', existing.id)
-        if (error) console.error('saveReflection update error:', error)
-      } else {
-        const { error } = await supabase.from('reflections').insert({
-          user_id: this.userId,
-          date: data.date,
-          mood: data.mood,
-          obstacles: data.obstacles,
-          note: data.note,
-        })
-        if (error) console.error('saveReflection insert error:', error)
-      }
+      const res = await this.writeOrQueue({ key: `reflection:${data.date}`, kind: 'reflection', values: data }, () =>
+        writeReflection(this.userId, data),
+      )
+      if (res.error) console.error('saveReflection error:', res.error)
     },
 
     // === Онбординг ===

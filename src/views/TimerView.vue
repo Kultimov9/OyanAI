@@ -1,11 +1,15 @@
 <template>
   <div class="timer-view">
-    <button class="back-btn" @click="back">{{ t('common.back') }}</button>
+    <button v-if="!expired" class="back-btn" @click="back">{{ t('common.back') }}</button>
 
     <div class="habit-info">
       <span class="habit-emoji">{{ habit?.emoji }}</span>
       <h2 class="habit-name">{{ habit?.name }}</h2>
-      <p class="hint">
+      <p v-if="expired" class="hint">
+        {{ t('timer.expired') }}<br />
+        {{ t('timer.expiredAsk', { habit: habit?.name }) }}
+      </p>
+      <p v-else class="hint">
         {{ extended ? t('timer.shortDone', { n: overrideMinutes }) : t('timer.hint') }}
       </p>
     </div>
@@ -33,7 +37,14 @@
     <!-- Укороченный таймер досижен, привычка уже засчитана: можно досидеть до
          обычной длительности или закончить. «Отложить» и «Пропустить» тут
          не нужны — откладывать нечего. -->
-    <div v-if="extended" class="actions">
+    <!-- Таймер закончился, пока приложение было закрыто: не засчитываем молча,
+         спрашиваем. -->
+    <div v-if="expired" class="actions">
+      <button class="main-btn" @click="confirmExpired">{{ t('timer.expiredYes') }}</button>
+      <button class="secondary-btn" @click="declineExpired">{{ t('timer.expiredNo') }}</button>
+    </div>
+
+    <div v-else-if="extended" class="actions">
       <button v-if="offerFull" class="main-btn" @click="continueFull">
         {{ t('timer.continueTo', { n: habit?.duration }) }}
       </button>
@@ -59,6 +70,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
 import { logEvent } from '../composables/useAnalytics'
+import { isFirstScreen } from '../lib/boot'
 import { t } from '../i18n'
 
 const router = useRouter()
@@ -102,6 +114,14 @@ const totalSeconds = computed(
 const secondsLeft = ref(totalSeconds.value)
 const started = ref(false)
 const running = ref(false)
+// Время вышло, пока приложение было закрыто, — ждём ответа «засчитать?».
+const expired = ref(false)
+
+// Параметры запуска (планка из пуша, откуда пришли) — вместе с таймером в
+// сторе: после перезапуска приложения таймер открывается с ними же.
+const QUERY_KEYS = ['min', 're', 'from', 'app', 'test']
+const timerQuery = () =>
+  Object.fromEntries(QUERY_KEYS.filter((k) => route.query[k] != null).map((k) => [k, String(route.query[k])]))
 let interval = null
 let startTime = null
 let elapsed = 0
@@ -110,9 +130,17 @@ let elapsed = 0
 // лежит в сторе и привязано к метке старта, поэтому время «идёт» даже пока
 // экран был закрыт. Восстанавливаем только сегодняшний таймер этой привычки.
 onMounted(() => {
+  const saved = store.activeTimer
+
+  // Привычки нет на телефоне (удалена, кэш пуст) — показывать нечего.
+  if (!habit.value) {
+    if (saved?.habitId === route.params.id) store.activeTimer = null
+    router.replace('/')
+    return
+  }
+
   markReengageOpened()
 
-  const saved = store.activeTimer
   if (!saved || saved.habitId !== route.params.id) {
     // «Начать» уже нажато на предыдущем экране (первое выполнение, кнопка или
     // чип на главной — ?auto=1) — второй «Старт» не просим.
@@ -128,21 +156,46 @@ onMounted(() => {
   // Таймер уже был продлён до полной длительности — считаем от неё.
   if (saved.extra) extended.value = true
   elapsed = saved.elapsedBefore
+  // Открыт первым экраном после запуска или перезагрузки WebView — значит,
+  // таймер восстановлен, а не открыт с другой вкладки.
+  const restored = isFirstScreen()
   if (saved.running) {
     startTime = saved.startedAt
     const delta = Math.floor((Date.now() - startTime) / 1000)
     secondsLeft.value = Math.max(0, totalSeconds.value - elapsed - delta)
     if (secondsLeft.value <= 0) {
+      // Продление уже после засчитанной привычки — спрашивать не о чем.
+      if (restored && !extended.value) {
+        expired.value = true
+        running.value = false
+        return
+      }
       complete()
     } else {
       running.value = true
       tick()
       enableWakeLock()
+      if (restored) logEvent('timer_restored', { result: 'continued' })
     }
   } else {
     secondsLeft.value = Math.max(0, totalSeconds.value - elapsed)
+    if (restored) logEvent('timer_restored', { result: 'continued' })
   }
 })
+
+function confirmExpired() {
+  expired.value = false
+  logEvent('timer_restored', { result: 'expired_confirmed' })
+  complete()
+}
+
+function declineExpired() {
+  expired.value = false
+  store.activeTimer = null
+  logEvent('timer_restored', { result: 'expired_declined' })
+  if (firstRun.value) logFirstRunAbandoned()
+  router.replace('/')
+}
 
 // Уход со страницы НЕ сбрасывает store.activeTimer — только глушим интервал
 // этого экземпляра, чтобы не было двойных тиков при возврате.
@@ -173,6 +226,7 @@ function start() {
     running: true,
     // Первое нажатие «Старт» — для onboarding_first_run_completed {seconds}.
     firstAt: startTime,
+    query: timerQuery(),
   }
   logEvent('timer_started', { habitId: route.params.id, name: habit.value?.name })
   tick()
@@ -245,6 +299,11 @@ function complete() {
       minutes: overrideMinutes.value,
     })
   }
+  // Привычку удалили, пока шёл таймер, — засчитывать некуда.
+  if (!habit.value) {
+    router.replace('/')
+    return
+  }
   // Тот же путь, что у обычного выполнения: серия, чекин челленджа, пуши.
   store.completeHabit(habit.value.id)
   if (firstRun.value) {
@@ -279,6 +338,7 @@ function continueFull() {
     running: true,
     // Метка для восстановления: считать от полной длительности, а не от планки.
     extra: true,
+    query: timerQuery(),
   }
   logEvent('timer_extended', {
     habitId: route.params.id,
@@ -326,7 +386,8 @@ function logFirstRunAbandoned() {
 }
 
 function back() {
-  if (!quickRun.value) return router.back()
+  // После перезапуска приложения истории нет — «Назад» ведёт на главную.
+  if (!quickRun.value) return window.history.state?.back ? router.back() : router.replace('/')
   clearInterval(interval)
   disableWakeLock()
   store.activeTimer = null

@@ -1,8 +1,10 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useHabitsStore } from '../stores/habits'
 import { useChallengesStore } from '../stores/challenges'
 import { normalizeCode } from '../lib/challenges'
-import { supabase } from '../lib/supabase'
+import { storedSession } from '../lib/supabase'
+import { withTimeout } from '../lib/net'
+import { bootStage } from '../lib/boot'
 import HomeView from '../views/HomeView.vue'
 import TimerView from '../views/TimerView.vue'
 import HabitsView from '../views/HabitsView.vue'
@@ -63,12 +65,47 @@ function rememberInvite(to) {
   if (code) useChallengesStore().savePendingCode(code)
 }
 
-router.beforeEach(async (to) => {
+// Без данных на телефоне (первый вход, переустановка) ждём загрузку, но не
+// дольше этого: дальше — экран как есть, данные подтянутся сами.
+const COLD_LOAD_WAIT_MS = 5000
+
+// Экраны, которые существуют только внутри одного действия. После перезапуска
+// приложения или перезагрузки WebView их не открываем по адресу: таймер
+// восстанавливается из сохранённого состояния, остальные — на главную.
+const TRANSIENT = ['/wake', '/first-run']
+
+const isToday = (ms) => new Date(ms).toDateString() === new Date().toDateString()
+
+// Сегодняшний таймер, который можно продолжить: привычка есть в кэше.
+function savedTimer(store) {
+  const t = store.activeTimer
+  if (!t?.habitId || !isToday(t.startedAt)) return null
+  return store.habits.some((h) => h.id === t.habitId) ? t : null
+}
+
+// Первая навигация после старта или перезагрузки WebView.
+function firstRoute(to, store) {
+  const timer = savedTimer(store)
+  const timerRoute = timer && { path: `/timer/${timer.habitId}`, query: timer.query || {} }
+  if (to.path.startsWith('/timer/')) {
+    if (timer && to.path === `/timer/${timer.habitId}`) return
+    return '/'
+  }
+  if (TRANSIENT.includes(to.path)) return timerRoute || '/'
+  // Холодный старт на главную, а таймер шёл — к таймеру (пауза — нет:
+  // её человек поставил сам и вернётся, когда захочет).
+  if (to.path === '/' && timer?.running) return timerRoute
+}
+
+router.beforeEach(async (to, from) => {
   const store = useHabitsStore()
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession()
+  // Сессия — с устройства, без сети. Просроченный токен обновится в фоне;
+  // если обновить нельзя (сессию отозвали), App.vue получит SIGNED_OUT и
+  // отправит на вход. Раньше здесь ждали auth.getSession(), а оно при
+  // просроченном токене ходит в сеть с повторами — экран оставался пустым.
+  const session = storedSession()
+  bootStage('auth_ready')
 
   if (!session && to.path !== '/auth') {
     rememberInvite(to)
@@ -82,18 +119,21 @@ router.beforeEach(async (to) => {
     return '/'
   }
 
-  // Данные должны быть загружены из Supabase до решения об онбординге, иначе
-  // после переустановки (пустой localStorage) onboarded=false уведёт на онбординг
-  // ещё до загрузки реальных данных аккаунта.
   if (session) {
-    // Экран перехвата должен появиться сразу, пока человек не ушёл в ленту.
-    // Если данные уже есть на телефоне, сеть не ждём — свежие подтянутся фоном.
-    if (to.path === '/wake' && store.habits.length) {
+    // Данные этого аккаунта уже на телефоне — показываем сразу, свежие
+    // подтянутся в фоне. Иначе ждём загрузку: без неё после переустановки
+    // onboarded=false увёл бы на онбординг ещё до загрузки данных аккаунта.
+    if (store.hasCacheFor(session.user.id)) {
       store.ensureLoaded().catch(() => {})
-      return
+    } else {
+      const loaded = await withTimeout(
+        store.ensureLoaded().catch(() => false),
+        COLD_LOAD_WAIT_MS,
+        false,
+      )
+      // Не загрузилось (нет сети) — об онбординге судить не по чему.
+      if (!loaded) return from === START_LOCATION ? firstRoute(to, store) : undefined
     }
-
-    await store.ensureLoaded()
 
     const needsOnboarding = store.habits.length === 0 && !store.onboarded
     if (needsOnboarding && to.path !== '/onboarding') {
@@ -101,12 +141,17 @@ router.beforeEach(async (to) => {
       return '/onboarding'
     }
 
+    if (from === START_LOCATION) {
+      const redirect = firstRoute(to, store)
+      if (redirect) return redirect
+    }
+
     // Идёт таймер привычки — вкладка «Привычки» возвращает к текущему таймеру,
     // а не к списку. Только для сегодняшнего запущенного (не на паузе) таймера.
     if (to.path === '/habits') {
       const t = store.activeTimer
-      if (t?.running && new Date(t.startedAt).toDateString() === new Date().toDateString()) {
-        return `/timer/${t.habitId}`
+      if (t?.running && isToday(t.startedAt)) {
+        return { path: `/timer/${t.habitId}`, query: t.query || {} }
       }
     }
   }
