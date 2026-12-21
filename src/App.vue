@@ -67,6 +67,7 @@ const hideNav = computed(
   () =>
     ['/onboarding', '/first-run', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week', '/c'].includes(route.path) ||
     route.path.startsWith('/friend/') ||
+    route.path.startsWith('/reflection/story/') ||
     route.path.startsWith('/challenge/') ||
     route.path.startsWith('/c/'),
 )

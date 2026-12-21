@@ -20,7 +20,8 @@ const emit = defineEmits(['hide'])
 const router = useRouter()
 
 const ROUTES = {
-  reflection: '/reflection',
+  // Вечером — сразу в «Итог дня»; from — источник для reflection_opened.
+  reflection: '/reflection?from=next_step',
   antiscroll: '/antiscroll',
   challenge: '/challenge/new',
   goal: '/tasks?tab=goals',

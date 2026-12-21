@@ -28,3 +28,9 @@ create policy "users read own login events"
   for select
   to authenticated
   using (auth.uid() = user_id);
+
+-- Версия приложения на момент входа, например 'iOS 1.0.5 (40)'.
+-- null — вход из веба или из версии приложения, которая её ещё не отправляет.
+alter table public.login_events
+  add column if not exists app_version text
+  constraint login_events_app_version_len check (char_length(app_version) <= 40);

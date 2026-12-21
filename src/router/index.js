@@ -7,6 +7,7 @@ import HomeView from '../views/HomeView.vue'
 import TimerView from '../views/TimerView.vue'
 import HabitsView from '../views/HabitsView.vue'
 import ReflectionView from '../views/ReflectionView.vue'
+import DayStoryView from '../views/DayStoryView.vue'
 import OnboardingView from '../views/OnboardingView.vue'
 import FirstRunView from '../views/FirstRunView.vue'
 import TasksView from '../views/TasksView.vue'
@@ -28,6 +29,7 @@ const routes = [
   { path: '/timer/:id', component: TimerView },
   { path: '/habits', component: HabitsView },
   { path: '/reflection', component: ReflectionView },
+  { path: '/reflection/story/:day', component: DayStoryView },
   { path: '/onboarding', component: OnboardingView },
   { path: '/first-run', component: FirstRunView },
   { path: '/tasks', component: TasksView },

@@ -3,6 +3,7 @@ import { promptLang } from '../i18n'
 import { supabase } from '../lib/supabase'
 import { localDay, dayDiff } from '../lib/dates'
 import { PCT_MIN_DAYS } from '../lib/discipline'
+import { obstaclesForPrompt } from '../lib/reflection'
 
 // ── Согласие на передачу данных в Anthropic ─────────────────────────────────
 // Требование App Store 5.1.1(i)/5.1.2(i): личные данные нельзя отправлять
@@ -160,7 +161,7 @@ function buildRecentReflections(store) {
   const lines = refs
     .map(
       (r) =>
-        `- ${r.date} (${agoLabel(daysAgo(r.date))}): настроение — ${r.mood || 'не указано'}; мешало: ${r.obstacles?.join(', ') || 'ничего'}; заметка: ${r.note ? `"${r.note}"` : 'нет'}`,
+        `- ${r.date} (${agoLabel(daysAgo(r.date))}): настроение — ${r.mood || 'не указано'}; мешало: ${obstaclesForPrompt(r.obstacles)}; заметка: ${r.note ? `"${r.note}"` : 'нет'}`,
     )
     .join('\n')
   return `ПОСЛЕДНИЕ РЕФЛЕКСИИ (до 5):\n${lines}`
@@ -399,7 +400,7 @@ export async function generateGreeting({ state = 'today', title = '', wins = nul
   const r = latestReflection(store)
   if (r && daysAgo(r.date, today) <= 1) {
     lines.push(
-      `- Рефлексия (${agoLabel(daysAgo(r.date, today))}): настроение — ${r.mood || 'не указано'}; мешало: ${r.obstacles?.join(', ') || 'ничего'}${r.note ? `; заметка: "${r.note}"` : ''}`,
+      `- Рефлексия (${agoLabel(daysAgo(r.date, today))}): настроение — ${r.mood || 'не указано'}; мешало: ${obstaclesForPrompt(r.obstacles)}${r.note ? `; заметка: "${r.note}"` : ''}`,
     )
   }
 
@@ -507,7 +508,7 @@ export async function generateNotifications() {
 - Осталось привычек: ${pendingToday.map((h) => `${h.name} (${h.duration} мин)`).join(', ') || 'все выполнены'}
 - Невыполненные задачи: ${undoneTasks.map((t) => t.text).join(', ') || 'все выполнены'}
 - Активные цели: ${goalsInfo}
-${freshReflection ? `- Рефлексия за ${agoLabel(reflectionAge)} (${freshReflection.date}): настроение ${freshReflection.mood}, мешало: ${freshReflection.obstacles?.join(', ') || 'ничего'}, заметка: "${freshReflection.note || ''}"` : '- Свежих рефлексий нет — не упоминай прошлые дни и самочувствие'}
+${freshReflection ? `- Рефлексия за ${agoLabel(reflectionAge)} (${freshReflection.date}): настроение ${freshReflection.mood}, мешало: ${obstaclesForPrompt(freshReflection.obstacles)}, заметка: "${freshReflection.note || ''}"` : '- Свежих рефлексий нет — не упоминай прошлые дни и самочувствие'}
 
 Ответь ТОЛЬКО в формате JSON массива, без лишнего текста.
 Поле "habit" — ТОЧНОЕ название привычки из списка, о которой уведомление, или null.

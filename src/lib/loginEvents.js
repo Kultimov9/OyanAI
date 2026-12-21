@@ -1,9 +1,27 @@
 import { supabase } from './supabase'
 import { App } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 
 // Антидребезг: возврат из фона считается новым «заходом» только если прошло > 5 минут.
 const RESUME_THRESHOLD_MS = 5 * 60 * 1000
 let lastOpenAt = Date.now()
+
+// Версия приложения в виде 'iOS 1.0.5 (40)' — админка показывает её по каждому юзеру.
+// В вебе getInfo не реализован, там версии нет: возвращаем null.
+let appVersion
+async function getAppVersion() {
+  if (appVersion !== undefined) return appVersion
+  if (!Capacitor.isNativePlatform()) return (appVersion = null)
+  try {
+    const { version, build } = await App.getInfo()
+    const os = Capacitor.getPlatform() === 'android' ? 'Android' : 'iOS'
+    appVersion = `${os} ${version} (${build})`
+  } catch (e) {
+    console.log('app version error:', e)
+    return null // не запоминаем: попробуем при следующем входе
+  }
+  return appVersion
+}
 
 // Логирует один вход/открытие приложения в таблицу login_events.
 // Используется для аналитики в админке (сколько раз в день заходит каждый юзер).
@@ -17,7 +35,9 @@ export async function logLoginEvent() {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) return
-    await supabase.from('login_events').insert({ user_id: user.id })
+    await supabase
+      .from('login_events')
+      .insert({ user_id: user.id, app_version: await getAppVersion() })
   } catch (e) {
     console.log('login event error:', e)
   }

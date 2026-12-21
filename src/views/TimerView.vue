@@ -222,7 +222,13 @@ function complete() {
   if (extended.value) return finishExtended()
   const firstAt = store.activeTimer?.firstAt
   store.activeTimer = null
-  logEvent('timer_completed', { habitId: route.params.id, name: habit.value?.name })
+  // minutes — сколько реально отсижено (планка или полная длительность):
+  // из них «Итог дня» считает минуты на себя (supabase/day_stats.sql).
+  logEvent('timer_completed', {
+    habitId: route.params.id,
+    name: habit.value?.name,
+    minutes: overrideMinutes.value ?? habit.value?.duration ?? null,
+  })
   // Человек не просто открыл пуш, а досидел таймер — самый ценный сигнал.
   if (reengageId.value) {
     logEvent('reengage_completed', {
@@ -285,15 +291,14 @@ function continueFull() {
 
 function finishExtended() {
   store.activeTimer = null
-  // fromWake и extra — для итогов недели: минуты сверх планки, досиженные
-  // после перехвата, тоже идут в «минуты дела вместо скролла».
+  // extra — досиженное сверх планки: идёт в минуты «Итога дня». С fromWake
+  // эти же минуты считаются в итогах недели как «дело вместо скролла».
   const fromWake = route.query.from === 'wake' && route.query.test !== '1'
   logEvent('timer_extended_completed', {
     habitId: route.params.id,
     minutes: habit.value?.duration,
-    ...(fromWake
-      ? { fromWake: true, extra: Math.max(0, (habit.value?.duration || 0) - overrideMinutes.value) }
-      : {}),
+    extra: Math.max(0, (habit.value?.duration || 0) - (overrideMinutes.value ?? habit.value?.duration ?? 0)),
+    ...(fromWake ? { fromWake: true } : {}),
   })
   router.replace('/')
 }

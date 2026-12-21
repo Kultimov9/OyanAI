@@ -6,6 +6,7 @@ import { useFriendsStore } from './friends'
 import { usePairsStore } from './pairs'
 import { localDay, dayDiff, addDays } from '../lib/dates'
 import { userDiscipline, WINDOW_DAYS } from '../lib/discipline'
+import { normalizeObstacles } from '../lib/reflection'
 
 // Кэш промиса загрузки данных. Живёт вне state, поэтому не персистится и не
 // сериализуется. Гарантирует, что fetchAll() выполнится один раз, а параллельные
@@ -152,7 +153,8 @@ export const useHabitsStore = defineStore('habits', {
       this.reflections = (reflectionsRes.data || []).map((r) => ({
         date: r.date,
         mood: r.mood,
-        obstacles: r.obstacles || [],
+        // Ключи (no_time, phone…); строки от старых версий тоже переводятся.
+        obstacles: normalizeObstacles(r.obstacles),
         note: r.note,
       }))
       this.onboarded = profileRes.data?.onboarded || false
@@ -595,11 +597,22 @@ export const useHabitsStore = defineStore('habits', {
     },
 
     // === Рефлексия ===
-    async saveReflection(data) {
+    async saveReflection(input) {
+      const data = {
+        date: input.date,
+        mood: input.mood,
+        obstacles: normalizeObstacles(input.obstacles),
+        note: String(input.note || '').trim(),
+      }
       const existingIndex = this.reflections.findIndex((r) => r.date === data.date)
       if (existingIndex !== -1) this.reflections[existingIndex] = data
       else this.reflections.push(data)
-      logEvent('reflection_saved', { date: data.date, mood: data.mood })
+      logEvent('reflection_saved', {
+        date: data.date,
+        mood: data.mood,
+        obstacles_count: data.obstacles.length,
+        has_note: Boolean(data.note),
+      })
 
       const { data: existing } = await supabase
         .from('reflections')

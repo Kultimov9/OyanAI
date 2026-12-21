@@ -1,7 +1,7 @@
 // Челленджи: шаблоны, даты старта, коды и перевод ошибок RPC. Без Vue и сети.
 // Сами лимиты живут в базе (challenge_limits() в supabase/challenges.sql).
 
-import { addDays, dayDiff, parseDay } from './dates'
+import { addDays, dayDiff, parseDay } from './dates.js'
 
 export const CHALLENGE_DAYS = [7, 14, 21, 30]
 

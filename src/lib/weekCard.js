@@ -8,14 +8,16 @@
 export const CARD_W = 1080
 export const CARD_H = 1920
 
-const BG = '#0a0a0a'
-const CREAM = '#f5f0e8'
-const MUTED = '#9a9a92'
+// Цвета и шрифт — общие с картинкой дня (src/lib/dayCard.js).
+export const BG = '#0a0a0a'
+export const CREAM = '#f5f0e8'
+export const MUTED = '#9a9a92'
+export const SOFT = '#c9c4bb'
 // Пустая ячейка — тот же цвет, что у пустых клеток полосы дисциплины (--line).
-const LINE = '#242424'
+export const LINE = '#242424'
 const FONT = 'Inter, -apple-system, "SF Pro Display", system-ui, sans-serif'
 
-const font = (weight, size) => `${weight} ${size}px ${FONT}`
+export const font = (weight, size) => `${weight} ${size}px ${FONT}`
 
 // Шрифт должен быть загружен до отрисовки: canvas не перерисуется сам, когда
 // шрифт подъедет, и карточка осталась бы набранной запасным. Inter грузится
@@ -35,7 +37,7 @@ export async function ensureCardFont(timeoutMs = 2500) {
 
 // Знак Oyan: дуга с разрывом и точка в центре — та же геометрия, что у иконки
 // приложения (радиус 39.7% и толщина 16.5% от размера, дуга 83.5% окружности).
-function drawRing(ctx, cx, cy, size) {
+export function drawRing(ctx, cx, cy, size) {
   const r = size * 0.397
   const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.49)
   glow.addColorStop(0, 'rgba(78, 43, 125, 0.95)')
@@ -67,7 +69,7 @@ function drawRing(ctx, cx, cy, size) {
 // название между строками. Что не поместилось — заменяется многоточием.
 const SEP = '  ·  '
 
-function wrapItems(ctx, items, maxWidth, maxLines) {
+export function wrapItems(ctx, items, maxWidth, maxLines) {
   const lines = []
   let line = ''
   let rest = false
@@ -192,8 +194,13 @@ export function drawWeekCard(canvas, card) {
     lines.forEach((line, i) => ctx.fillText(line, cx, 1410 + i * 48))
   }
 
-  // Подпись: маленький знак и слово oyan, под ними — что это за приложение
-  // и адрес сайта.
+  drawFooter(ctx, card.tagline, card.site)
+}
+
+// Подпись внизу карточки: маленький знак и слово oyan, под ними — что это
+// за приложение и адрес сайта.
+export function drawFooter(ctx, tagline, site) {
+  const cx = CARD_W / 2
   ctx.font = font(700, 60)
   const word = 'oyan'
   const wordWidth = ctx.measureText(word).width
@@ -209,10 +216,10 @@ export function drawWeekCard(canvas, card) {
   ctx.textAlign = 'center'
   ctx.fillStyle = MUTED
   ctx.font = font(500, 34)
-  ctx.fillText(card.tagline, cx, 1610)
-  ctx.fillStyle = '#c9c4bb'
+  ctx.fillText(tagline, cx, 1610)
+  ctx.fillStyle = SOFT
   ctx.font = font(600, 34)
-  ctx.fillText(card.site, cx, 1662)
+  ctx.fillText(site, cx, 1662)
 }
 
 // PNG без префикса data: — в таком виде его принимает @capacitor/filesystem.

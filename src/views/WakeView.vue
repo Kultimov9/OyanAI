@@ -231,7 +231,7 @@ async function snooze() {
 function startAction(via) {
   const type = suggestion.value.type
   track('wake_action_started', { suggestion_type: type, via })
-  router.replace(type === 'reflection' ? '/reflection' : '/tasks')
+  router.replace(type === 'reflection' ? '/reflection?from=wake' : '/tasks')
 }
 
 function openShortcuts() {
