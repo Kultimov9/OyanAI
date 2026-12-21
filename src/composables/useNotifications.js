@@ -395,3 +395,38 @@ export async function scheduleChallengeStart({ id, title, start_date: start }) {
     console.log('scheduleChallengeStart error:', e)
   }
 }
+
+// Конец таймера привычки, если приложение свёрнуто: «Готово: «Чтение» — день
+// засчитан». Ставится при старте и возобновлении, снимается при паузе, выходе
+// и завершении в приложении. id 96 — один на все таймеры. Разрешение здесь не
+// спрашиваем: не дали — уведомления просто нет.
+const TIMER_END_ID = 96
+
+export async function scheduleTimerEnd(at, habitName) {
+  try {
+    const { display } = await LocalNotifications.checkPermissions()
+    if (display !== 'granted') return
+    await LocalNotifications.cancel({ notifications: [{ id: TIMER_END_ID }] })
+    if (at <= Date.now()) return
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: TIMER_END_ID,
+          title: 'Oyan',
+          body: t('timer.endNotification', { habit: habitName }),
+          schedule: { at: new Date(at), allowWhileIdle: true },
+        },
+      ],
+    })
+  } catch (e) {
+    console.log('scheduleTimerEnd error:', e)
+  }
+}
+
+export async function cancelTimerEnd() {
+  try {
+    await LocalNotifications.cancel({ notifications: [{ id: TIMER_END_ID }] })
+  } catch (e) {
+    console.log('cancelTimerEnd error:', e)
+  }
+}

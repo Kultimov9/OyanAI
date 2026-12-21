@@ -30,7 +30,7 @@ import { useFriendsStore } from './stores/friends'
 import { supabase, storedSession } from './lib/supabase'
 import { logLoginEvent, setupResumeTracking } from './lib/loginEvents'
 import { logEvent } from './composables/useAnalytics'
-import { nudgeToast, appToast, avatarViewer } from './composables/uiState'
+import { nudgeToast, appToast, avatarViewer, timerFocus } from './composables/uiState'
 import { darkScreen } from './composables/useTheme'
 import { locale, t } from './i18n'
 import { syncTimezone } from './composables/useWeekly'
@@ -65,6 +65,7 @@ const RESUME_THROTTLE_MS = 30_000
 // проверяется префиксом, а не точным совпадением.
 const hideNav = computed(
   () =>
+    timerFocus.value ||
     ['/onboarding', '/first-run', '/auth', '/profile', '/friends', '/wake', '/antiscroll', '/week', '/c'].includes(route.path) ||
     route.path.startsWith('/friend/') ||
     route.path.startsWith('/reflection/story/') ||

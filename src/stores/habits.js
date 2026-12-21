@@ -45,8 +45,8 @@ async function writeReflection(userId, data) {
 // базы, а ответ потерялся, повтор не упадёт на дубликате.
 function sendOp(op, userId) {
   if (op.kind === 'reflection') return writeReflection(userId, op.values)
-  if (op.table === 'tasks' && op.kind === 'insert') {
-    return supabase.from('tasks').upsert({ id: op.id, user_id: userId, ...op.values })
+  if (op.kind === 'insert') {
+    return supabase.from(op.table).upsert({ id: op.id, user_id: userId, ...op.values })
   }
   return supabase.from(op.table).update(op.values).eq('id', op.id)
 }
@@ -269,7 +269,8 @@ export const useHabitsStore = defineStore('habits', {
     // Записать изменение в базу, а без сети — поставить в очередь и сказать
     // об этом. Если по этому объекту что-то уже ждёт в очереди, пишем туда
     // же: прямая запись обогнала бы ждущую, и та потом затёрла бы новое.
-    async writeOrQueue(op, write) {
+    // silent — без плашки (служебные записи, о которых человек не знает).
+    async writeOrQueue(op, write, { silent = false } = {}) {
       if (readOutbox().some((o) => o.key === op.key)) {
         enqueue(op)
         this.flushOutbox()
@@ -278,7 +279,7 @@ export const useHabitsStore = defineStore('habits', {
       const res = await write()
       if (res.error && isNetworkError(res.error, res.status)) {
         enqueue(op)
-        if (Date.now() - queuedNoticeAt > 30_000) {
+        if (!silent && Date.now() - queuedNoticeAt > 30_000) {
           queuedNoticeAt = Date.now()
           statusPill.value = { text: t('common.savedOffline'), tone: 'bad' }
         }
@@ -466,8 +467,10 @@ export const useHabitsStore = defineStore('habits', {
       return id
     },
 
-    async completeHabit(id) {
-      const today = new Date().toISOString().split('T')[0]
+    // day — какой день засчитать (по умолчанию сегодня). Прошлый день — только
+    // для таймера, который закончился, пока приложение было закрыто.
+    async completeHabit(id, day = null) {
+      const today = day || new Date().toISOString().split('T')[0]
       const habit = this.habits.find((h) => h.id === id)
       if (habit && !habit.completedDates.includes(today)) {
         habit.completedDates.push(today)
@@ -504,6 +507,23 @@ export const useHabitsStore = defineStore('habits', {
             .catch(() => {})
         }
       }
+    },
+
+    // Сессия таймера (supabase/habit_sessions.sql): kind 'insert' при старте,
+    // 'update' в конце. Без сети — в очередь; пока таблицы нет на сервере,
+    // ошибка просто пишется в консоль.
+    async saveSession(id, kind, values) {
+      if (!id || !this.userId) return
+      const op = { key: `session:${id}`, table: 'habit_sessions', kind, id, values }
+      const res = await this.writeOrQueue(
+        op,
+        () =>
+          kind === 'insert'
+            ? supabase.from('habit_sessions').upsert({ id, user_id: this.userId, ...values })
+            : supabase.from('habit_sessions').update(values).eq('id', id),
+        { silent: true },
+      )
+      if (res.error) console.log('saveSession error:', res.error.message)
     },
 
     // Пометить привычку пропущенной на сегодня (кнопка «Пропустить сегодня»).

@@ -19,3 +19,6 @@ export const pendingPairFriend = ref(null)
 
 // Аватар, открытый на весь экран: адрес картинки или null. См. AvatarViewer.vue.
 export const avatarViewer = ref(null)
+
+// Таймер привычки идёт (или показывает итог) — режим фокуса: таббар скрыт.
+export const timerFocus = ref(false)

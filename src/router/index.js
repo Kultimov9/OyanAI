@@ -5,6 +5,7 @@ import { normalizeCode } from '../lib/challenges'
 import { storedSession } from '../lib/supabase'
 import { withTimeout } from '../lib/net'
 import { bootStage } from '../lib/boot'
+import { RESTORE_MAX_MS } from '../lib/flywheel'
 import HomeView from '../views/HomeView.vue'
 import TimerView from '../views/TimerView.vue'
 import HabitsView from '../views/HabitsView.vue'
@@ -76,10 +77,12 @@ const TRANSIENT = ['/wake', '/first-run']
 
 const isToday = (ms) => new Date(ms).toDateString() === new Date().toDateString()
 
-// Сегодняшний таймер, который можно продолжить: привычка есть в кэше.
+// Таймер, который можно продолжить или закрыть: не старше двух суток
+// (закончившийся вчера экран таймера переспросит), привычка есть в кэше.
 function savedTimer(store) {
   const t = store.activeTimer
-  if (!t?.habitId || !isToday(t.startedAt)) return null
+  const began = t?.firstAt || t?.startedAt
+  if (!t?.habitId || !began || Date.now() - began > RESTORE_MAX_MS) return null
   return store.habits.some((h) => h.id === t.habitId) ? t : null
 }
 

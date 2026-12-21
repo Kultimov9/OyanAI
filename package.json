@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
-    "test": "node --experimental-strip-types --no-warnings --test supabase/functions/_shared/discipline.test.ts supabase/functions/_shared/firstHabit.test.ts src/lib/homeFeed.test.js src/lib/dayRecap.test.js"
+    "test": "node --experimental-strip-types --no-warnings --test supabase/functions/_shared/discipline.test.ts supabase/functions/_shared/firstHabit.test.ts src/lib/homeFeed.test.js src/lib/dayRecap.test.js src/lib/flywheel.test.js"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "^7.1.0",
     "@capacitor-community/media": "^8.0.1",
     "@capacitor/android": "^7.6.11",
     "@capacitor/app": "^7.1.2",
@@ -20,6 +21,7 @@
     "@capacitor/cli": "^7.6.11",
     "@capacitor/core": "^7.6.11",
     "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/haptics": "^7.0.5",
     "@capacitor/ios": "^7.6.11",
     "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/preferences": "^7.0.4",
